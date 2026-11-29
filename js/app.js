@@ -3,9 +3,9 @@
 // ========================================================
 // Supabase Client & Permissions
 // ========================================================
-const SUPABASE_URL = 'https://jokiin.my.id/api/supabase';
+const SUPABASE_URL = 'https://xdbnwjvxqtpkoaigedsk.supabase.co';
 const WORKPLACE_REDIRECT_URL = 'https://jokitugasbykay.github.io/Jokiin-workplace.github.io/';
-const SUPABASE_PUBLISHABLE_KEY = 'public-proxy';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_WuihnHZo0ZJbVGCMe1sWJg_QVdRKw4z';
 
 let supabaseClient = null;
 
@@ -1499,6 +1499,48 @@ async function openCheckoutDetail(checkoutId, button) {
   } finally { if (button) button.disabled = false; }
 }
 
+async function renderPrivateTaskFiles(panel, code) {
+  try {
+    const params = new URLSearchParams({order_code:code});
+    async function read(fileId) {
+      const client = await getSupabase();
+      const {data:{session}} = await client.auth.getSession();
+      if (!session) throw new Error('Silakan login kembali.');
+      const query = new URLSearchParams(params);
+      if (fileId) query.set('attachment_id',fileId);
+      const res = await fetch('https://jokiin.my.id/api/workplace/task-files/?' + query, {
+        headers:{Authorization:'Bearer ' + session.access_token},cache:'no-store'
+      });
+      if(res.status===401)throw new Error('Sesi berakhir. Silakan login kembali.');
+      if (!res.ok) throw new Error('Lampiran belum dapat dibuka.');
+      return res;
+    }
+    const {attachments} = await (await read()).json();
+    if (!panel.isConnected) return;
+    if (attachments.length && panel.previousElementSibling?.textContent==='Belum ada lampiran.') panel.previousElementSibling.remove();
+    for (const file of attachments) {
+      const row = document.createElement('div');
+      row.textContent = file.filename+' · '+new Intl.NumberFormat('id-ID').format(Number(file.size_bytes))+' B · '+file.filename.split('.').pop().toUpperCase()+' · '+({ready:'Tersimpan',writing:'Mengunggah'}[file.state]||file.state)+' ';
+      if (file.state==='ready') {
+        const button=document.createElement('button');
+        button.type='button';button.className='btn-outline';button.textContent='Download';
+        button.onclick=async()=>{
+          button.disabled=true;
+          try {
+            const url=URL.createObjectURL(await (await read(file.id)).blob());
+            const link=document.createElement('a');
+            link.href=url;link.download=file.filename;link.click();
+            setTimeout(()=>URL.revokeObjectURL(url),60000);
+          } catch(error){button.textContent=error.message+' Coba lagi';}
+          finally {button.disabled=false;}
+        };
+        row.append(button);
+      }
+      panel.append(row);
+    }
+  } catch(error){panel.textContent=error.message;}
+}
+
 let detailReturnFocus = null;
 function openOrderDetail(orderId, checkout = null) {
   if (checkout && !canViewCheckoutTask(state.admin)) return;
@@ -1653,6 +1695,12 @@ function openOrderDetail(orderId, checkout = null) {
 
   if (!gDrive && attachments.length === 0) {
     linksContainer.innerHTML = '<span style="font-size: 12px; color: #6B6459;">Belum ada lampiran.</span>';
+  }
+
+  if (canViewCheckoutTask(state.admin) && order.order_code) {
+    const panel = document.createElement('div');
+    linksContainer.appendChild(panel);
+    void renderPrivateTaskFiles(panel, order.order_code);
   }
 
   // Invoice button in order detail modal for paid orders
