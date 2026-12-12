@@ -73,11 +73,7 @@ input, textarea, select, button {
 #splash-screen {
   position: fixed;
   inset: 0;
-  background-color: #141E19;
-  background-image:
-    radial-gradient(640px 520px at 50% 42%, rgba(20, 108, 67, 0.22), transparent 70%),
-    radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 100% 100%, 22px 22px;
+  background: #F7F6F2;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -90,14 +86,6 @@ input, textarea, select, button {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-}
-
-.remotion-splash-ambient,
-.remotion-curtain-ambient {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(420px 320px at 50% 45%, rgba(52, 211, 153, 0.12), transparent 72%);
 }
 
 .remotion-splash-stage {
@@ -128,14 +116,14 @@ input, textarea, select, button {
 
 .remotion-ring-track {
   fill: none;
-  stroke: rgba(244, 243, 239, 0.14);
-  stroke-width: 2;
+  stroke: rgba(20, 31, 26, 0.1);
+  stroke-width: 2.2;
 }
 
 .remotion-ring-progress {
   fill: none;
-  stroke: #34D399;
-  stroke-width: 2.4;
+  stroke: #146C43;
+  stroke-width: 2.6;
   stroke-linecap: round;
   stroke-dasharray: 276.46;
   stroke-dashoffset: 276.46;
@@ -144,17 +132,16 @@ input, textarea, select, button {
 .remotion-medallion {
   width: 72px;
   height: 72px;
-  border-radius: 50%;
-  background: #0F1713;
-  border: 1px solid rgba(244, 243, 239, 0.22);
+  border-radius: 22px;
+  background: #141F1A;
   display: grid;
   place-items: center;
-  box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 10px 24px -10px rgba(20, 31, 26, 0.28);
 }
 
 .remotion-medallion .splash-new-logo {
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   object-fit: contain;
   display: block;
 }
@@ -170,7 +157,7 @@ input, textarea, select, button {
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.28em;
-  color: #F4F3EF;
+  color: #141F1A;
   will-change: transform, opacity;
 }
 
@@ -179,17 +166,17 @@ input, textarea, select, button {
   font-family: 'Fraunces', Georgia, serif;
   font-size: 15px;
   font-weight: 500;
-  color: #97A49C;
+  color: #5C6961;
   letter-spacing: -0.01em;
   will-change: transform, opacity;
 }
 
 .remotion-bar-track {
   margin-top: 18px;
-  width: 120px;
-  height: 2px;
+  width: 128px;
+  height: 2.5px;
   border-radius: 999px;
-  background: rgba(244, 243, 239, 0.14);
+  background: #E6E4DD;
   overflow: hidden;
 }
 
@@ -197,7 +184,7 @@ input, textarea, select, button {
   width: 100%;
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #146C43, #34D399);
+  background: #146C43;
   transform-origin: left center;
   transform: scaleX(0.06);
   will-change: transform;
@@ -210,11 +197,7 @@ input, textarea, select, button {
   display: none;
   justify-content: center;
   align-items: center;
-  background-color: #141E19;
-  background-image:
-    radial-gradient(640px 520px at 50% 45%, rgba(20, 108, 67, 0.24), transparent 70%),
-    radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
-  background-size: 100% 100%, 22px 22px;
+  background: #F7F6F2;
   padding: 24px;
   will-change: opacity;
 }
@@ -226,20 +209,32 @@ input, textarea, select, button {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 12px;
+  gap: 10px;
+  max-width: 440px;
   will-change: transform, opacity;
 }
 
 .remotion-check-ring {
-  width: 56px;
-  height: 56px;
+  position: relative;
+  width: 68px;
+  height: 68px;
   display: grid;
   place-items: center;
+  margin-bottom: 4px;
+}
+
+.remotion-curtain-halo {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid #C7DFD0;
+  pointer-events: none;
+  will-change: transform, opacity;
 }
 
 .remotion-check-circle {
-  fill: rgba(20, 108, 67, 0.18);
-  stroke: #34D399;
+  fill: #E8F3EC;
+  stroke: #146C43;
   stroke-width: 2;
   stroke-dasharray: 150.8;
   stroke-dashoffset: 150.8;
@@ -249,7 +244,7 @@ input, textarea, select, button {
 
 .remotion-check-tick {
   fill: none;
-  stroke: #F4F3EF;
+  stroke: #146C43;
   stroke-width: 2.6;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -259,20 +254,35 @@ input, textarea, select, button {
 
 .remotion-curtain-kicker {
   font-family: 'Manrope', sans-serif;
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 700;
   letter-spacing: 0.2em;
-  color: #34D399;
+  color: #146C43;
   will-change: transform, opacity;
 }
 
 .remotion-curtain-greeting {
   font-family: 'Fraunces', Georgia, serif;
-  font-size: clamp(24px, 4vw, 30px);
-  font-weight: 500;
-  color: #F4F3EF;
+  font-size: clamp(26px, 4.2vw, 34px);
+  font-weight: 600;
+  line-height: 1.18;
+  color: #141F1A;
   letter-spacing: -0.02em;
   will-change: transform, opacity;
+}
+
+.remotion-curtain-sub {
+  font-family: 'Manrope', sans-serif;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #5C6961;
+  will-change: transform, opacity;
+}
+
+.remotion-curtain-track {
+  margin-top: 10px;
+  width: 160px;
+  height: 3px;
 }
 
 /* ========================================================
@@ -2705,6 +2715,95 @@ p { text-wrap: pretty; }
   animation: none;
 }
 
+/* Login Submit Morph Button (Mobile & Desktop) */
+.login-submit-stage {
+  margin-top: 18px;
+  width: 100%;
+  height: 48px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+#btn-login-submit.login-morph-btn {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  height: 48px;
+  border-radius: 12px;
+  background: #141E19;
+  color: #F4F3EF;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    max-width 0.42s cubic-bezier(0.34, 1.32, 0.64, 1),
+    border-radius 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.28s ease,
+    box-shadow 0.28s ease,
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#btn-login-submit.login-morph-btn.is-morphing,
+#btn-login-submit.login-morph-btn.is-morphing:disabled {
+  max-width: 96px;
+  border-radius: 999px;
+  background: #146C43 !important;
+  border-color: #146C43 !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 0 0 4px rgba(20, 108, 67, 0.16), 0 10px 22px -8px rgba(20, 108, 67, 0.42) !important;
+  cursor: progress !important;
+  opacity: 1 !important;
+}
+
+#btn-login-submit.login-morph-btn.is-verified,
+#btn-login-submit.login-morph-btn.is-verified:disabled {
+  max-width: 72px;
+  border-radius: 999px;
+  background: #146C43 !important;
+  border-color: #146C43 !important;
+  color: #FFFFFF !important;
+  transform: scale(1.04);
+  box-shadow: 0 0 0 6px rgba(20, 108, 67, 0.20), 0 12px 24px -8px rgba(20, 108, 67, 0.48) !important;
+}
+
+.login-morph-loader {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-morph-spinner-svg {
+  display: block;
+  animation: loginMorphSpin 0.72s linear infinite;
+}
+
+.login-morph-check {
+  display: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.login-morph-btn.is-verified .login-morph-label,
+.login-morph-btn.is-verified .login-morph-loader {
+  display: none !important;
+}
+
+.login-morph-btn.is-verified .login-morph-check {
+  display: inline-flex;
+  animation: loginCheckPop 0.28s cubic-bezier(0.34, 1.45, 0.64, 1) both;
+}
+
+@keyframes loginMorphSpin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes loginCheckPop {
+  from { opacity: 0; transform: scale(0.65); }
+  to { opacity: 1; transform: scale(1); }
+}
+
 .login-logo, .brand-logo-img, .sidebar-brand img { border-radius: 8px; object-fit: contain; }
 @media (prefers-reduced-motion: reduce) {
   #splash-screen { transition: none; }
@@ -2714,7 +2813,10 @@ p { text-wrap: pretty; }
   .remotion-brand-sub,
   .remotion-bar-fill,
   .remotion-login-curtain,
-  .remotion-curtain-inner {
+  .remotion-curtain-inner,
+  .login-morph-btn,
+  .login-morph-spinner-svg,
+  .login-morph-check {
     animation: none !important;
     transition: none !important;
   }

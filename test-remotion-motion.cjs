@@ -4,7 +4,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 // 1. Verify CSS syntax & Sovereign Obsidian splash replacement (no harsh #000 void)
-const css = fs.readFileSync(path.join(__dirname, 'css/style.css'), 'utf8');
+const css = fs.readFileSync(path.join(__dirname, 'css/style.css'), 'utf8').replace(/\r\n/g, '\n');
 let depth = 0;
 let minDepth = 0;
 let inComment = false;
@@ -45,8 +45,10 @@ for (let i = 0; i < css.length; i++) {
 assert.equal(depth, 0, 'CSS braces balanced');
 assert.equal(minDepth, 0, 'CSS brace depth never negative');
 assert.ok(!css.includes('#splash-screen { background: #000; }'), 'Old harsh #000 splash override must be removed');
-assert.ok(css.includes('background-color: #141E19;'), 'Splash must use Sovereign Obsidian #141E19');
-assert.ok(css.includes('.remotion-login-curtain'), 'Login success transition curtain CSS must exist');
+assert.ok(!css.includes('remotion-splash-ambient'), 'Dark green radial gradient overlay must be removed');
+assert.ok(css.includes('#splash-screen {\n  position: fixed;\n  inset: 0;\n  background: #F7F6F2;'), 'Splash must match Foto 4 warm-ivory white #F7F6F2');
+assert.ok(css.includes('.remotion-login-curtain {\n  position: fixed;\n  inset: 0;\n  z-index: 9998;\n  display: none;\n  justify-content: center;\n  align-items: center;\n  background: #F7F6F2;'), 'Welcome curtain must match Foto 4 warm-ivory white #F7F6F2');
+assert.ok(css.includes('#btn-login-submit.login-morph-btn.is-morphing'), 'Login morph CSS must exist');
 
 // 2. Verify HTML, SW, and Remotion composition files
 const html = fs.readFileSync(path.join(__dirname, 'index.html'), 'utf8');
@@ -58,7 +60,11 @@ for (const id of [
   'remotion-splash-sub',
   'remotion-splash-bar',
   'login-transition-overlay',
-  'remotion-curtain-greeting'
+  'remotion-curtain-halo',
+  'remotion-curtain-greeting',
+  'remotion-curtain-sub',
+  'remotion-curtain-bar',
+  'login-btn-check'
 ]) {
   assert.ok(html.includes(`id="${id}"`), `index.html missing #${id}`);
 }
@@ -67,6 +73,8 @@ assert.ok(html.includes('./js/remotion-motion.js?v='), 'index.html must load rem
 const sw = fs.readFileSync(path.join(__dirname, 'service-worker.js'), 'utf8');
 assert.ok(sw.includes('./js/remotion-motion.js'), 'Service Worker must precache remotion-motion.js');
 
+const motionSpec = fs.readFileSync(path.join(__dirname, 'remotion/src/motionSpec.ts'), 'utf8');
+assert.ok(motionSpec.includes('durationInFrames: 300'), 'LoginSuccess Remotion composition must be 300 frames (5s at 60fps)');
 for (const file of ['remotion/package.json', 'remotion/src/Root.tsx', 'remotion/src/WorkplaceIntro.tsx', 'remotion/src/LoginSuccess.tsx', 'remotion/src/motionSpec.ts']) {
   assert.ok(fs.existsSync(path.join(__dirname, file)), `Missing Remotion source file: ${file}`);
 }
@@ -101,8 +109,8 @@ function runRuntime({ reducedMotion }) {
   for (const id of [
     'splash-screen', 'remotion-splash-stage', 'remotion-splash-emblem', 'remotion-ring-progress',
     'remotion-splash-title', 'remotion-splash-sub', 'remotion-splash-bar',
-    'login-transition-overlay', 'remotion-curtain-inner', 'remotion-check-circle',
-    'remotion-check-tick', 'remotion-curtain-kicker', 'remotion-curtain-greeting',
+    'login-transition-overlay', 'remotion-curtain-inner', 'remotion-curtain-halo', 'remotion-check-circle',
+    'remotion-check-tick', 'remotion-curtain-kicker', 'remotion-curtain-greeting', 'remotion-curtain-sub', 'remotion-curtain-bar',
     'login-view', 'app-shell', 'main-content'
   ]) {
     makeEl(id);
@@ -141,7 +149,7 @@ function runRuntime({ reducedMotion }) {
     rm: ctx.window.WorkplaceRemotion,
     byId,
     rootClasses,
-    flushFrames(stepMs = 16.67, maxSteps = 80) {
+    flushFrames(stepMs = 16.67, maxSteps = 400) {
       let count = 0;
       while (rafQueue.length && count < maxSteps) {
         const fn = rafQueue.shift();
@@ -153,7 +161,7 @@ function runRuntime({ reducedMotion }) {
   };
 }
 
-// Verify spring math, intro choreography, outro & login transition
+// Verify spring math, intro choreography, outro & 5-second login transition
 const sim = runRuntime({ reducedMotion: false });
 const { rm, byId, rootClasses, flushFrames } = sim;
 assert.ok(rootClasses.has('remotion-js-active'));
@@ -175,11 +183,15 @@ flushFrames();
 assert.equal(outroDone, true, 'Splash outro must invoke completion callback');
 assert.equal(byId.get('splash-screen').style.display, 'none');
 
-rm.playLoginTransition('Kayla');
-assert.equal(byId.get('remotion-curtain-greeting').textContent, 'Selamat datang, Kak Kayla');
+rm.playLoginTransition('Riski');
+assert.equal(byId.get('remotion-curtain-greeting').textContent, 'Selamat datang, Kak Riski');
 assert.equal(byId.get('login-transition-overlay').style.display, 'flex');
-flushFrames();
-assert.equal(byId.get('login-transition-overlay').style.display, 'none', 'Login curtain must close cleanly at timeline end');
+// Midway around 4.0 seconds (240 frames * 16.67ms = ~4000ms), curtain must still stay visible
+flushFrames(16.67, 240);
+assert.equal(byId.get('login-transition-overlay').style.display, 'flex', '5s welcome curtain must still remain active at ~4s');
+// Finish remaining ~1s to reach 5.0 seconds (300 frames)
+flushFrames(16.67, 100);
+assert.equal(byId.get('login-transition-overlay').style.display, 'none', 'Login curtain must close cleanly at 5s timeline end');
 
 // Reduced-motion mode completes immediately without queued rAF animations
 const redSim = runRuntime({ reducedMotion: true });

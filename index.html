@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700&display=swap">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="./css/style.css?v=67">
+  <link rel="stylesheet" href="./css/style.css?v=68">
 
   <!-- Supabase JS Library -->
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -30,7 +30,6 @@
 
   <!-- Splash Screen / Intro (Remotion Choreography) -->
   <div id="splash-screen" class="remotion-splash" role="status" aria-label="Menyiapkan Workplace">
-    <div class="remotion-splash-ambient" aria-hidden="true"></div>
     <div class="remotion-splash-stage" id="remotion-splash-stage">
       <div class="remotion-emblem-wrap" id="remotion-splash-emblem">
         <svg class="remotion-ring-svg" viewBox="0 0 96 96" width="96" height="96" aria-hidden="true">
@@ -53,22 +52,30 @@
     </div>
   </div>
 
-  <!-- Remotion Login -> Dashboard Transition Curtain -->
+  <!-- Remotion 5s Login -> Dashboard Welcome Curtain -->
   <div id="login-transition-overlay" class="remotion-login-curtain" aria-hidden="true" style="display: none;">
-    <div class="remotion-curtain-ambient" aria-hidden="true"></div>
     <div class="remotion-curtain-inner" id="remotion-curtain-inner">
       <div class="remotion-check-ring" id="remotion-curtain-ring">
-        <svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">
+        <div class="remotion-curtain-halo" id="remotion-curtain-halo" aria-hidden="true"></div>
+        <svg viewBox="0 0 56 56" width="64" height="64" aria-hidden="true">
           <circle class="remotion-check-circle" id="remotion-check-circle" cx="28" cy="28" r="24"></circle>
           <path class="remotion-check-tick" id="remotion-check-tick" d="M18 28.5 L24.5 35 L38 21.5"></path>
         </svg>
       </div>
       <span class="remotion-curtain-kicker" id="remotion-curtain-kicker">AKSES TERVERIFIKASI</span>
-      <div class="remotion-curtain-greeting" id="remotion-curtain-greeting">Selamat datang</div>
+      <div class="remotion-brand-mask">
+        <div class="remotion-curtain-greeting" id="remotion-curtain-greeting">Selamat datang</div>
+      </div>
+      <div class="remotion-brand-mask">
+        <div class="remotion-curtain-sub" id="remotion-curtain-sub">Menyiapkan ruang kerja &amp; sinkronisasi data...</div>
+      </div>
+      <div class="remotion-bar-track remotion-curtain-track" aria-hidden="true">
+        <div class="remotion-bar-fill" id="remotion-curtain-bar"></div>
+      </div>
     </div>
   </div>
 
-  <script src="./js/remotion-motion.js?v=2"></script>
+  <script src="./js/remotion-motion.js?v=3"></script>
 
   <!-- Login View -->
   <div id="login-view" class="login-view" style="display: none;">
@@ -106,12 +113,22 @@
 
         <div id="login-error-box" style="display: none; padding: 12px; background: #FFEDEE; border-radius: 12px; color: #B42332; font-size: 13px; margin-top: 14px;"></div>
 
-        <button type="submit" id="btn-login-submit" class="btn-primary" style="margin-top: 18px;">
-          <span id="login-btn-text">Masuk</span>
-          <div id="login-btn-spinner" class="dots-loader" style="display: none;">
-            <span></span><span></span><span></span>
-          </div>
-        </button>
+        <div class="login-submit-stage">
+          <button type="submit" id="btn-login-submit" class="btn-primary login-morph-btn">
+            <span id="login-btn-text" class="login-morph-label">Masuk</span>
+            <div id="login-btn-spinner" class="login-morph-loader" style="display: none;" aria-hidden="true">
+              <svg class="login-morph-spinner-svg" viewBox="0 0 24 24" width="22" height="22">
+                <circle cx="12" cy="12" r="9" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="2.4"></circle>
+                <path d="M12 3a9 9 0 0 1 9 9" fill="none" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"></path>
+              </svg>
+            </div>
+            <span id="login-btn-check" class="login-morph-check" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="20" height="20">
+                <path d="M5 12.5 L10 17.5 L19 7.5" fill="none" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+            </span>
+          </button>
+        </div>
 
         <div class="login-divider" hidden>
           <span>atau</span>
@@ -2090,7 +2107,7 @@
   </audio>
 
   <!-- Application Main Script (Universal script for file://, localhost, & cloud hosting) -->
-  <script src="./js/app.js?v=55"></script>
+  <script src="./js/app.js?v=56"></script>
   <script src="./js/produk-promo.js?v=5"></script>
   <script src="./js/monthly-cashflow.js?v=3"></script>
   <script src="./js/operational-fund.js?v=17"></script>

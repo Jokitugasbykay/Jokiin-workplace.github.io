@@ -60,17 +60,14 @@ export const WorkplaceIntro: React.FC<{ logoSrc?: string }> = ({
     config: SPRING_CONFIGS.outro,
   });
 
-  const stageScale = interpolate(outroProgress, [0, 1], [1, 1.035]);
+  const stageScale = interpolate(outroProgress, [0, 1], [1, 1.03]);
   const stageY = interpolate(outroProgress, [0, 1], [0, -14]);
   const stageOpacity = interpolate(outroProgress, [0, 1], [1, 0]);
 
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: WORKPLACE_COLORS.obsidian,
-        backgroundImage:
-          'radial-gradient(640px 520px at 50% 42%, rgba(20, 108, 67, 0.22), transparent 70%), radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px)',
-        backgroundSize: '100% 100%, 22px 22px',
+        backgroundColor: WORKPLACE_COLORS.ivoryBg,
         justifyContent: 'center',
         alignItems: 'center',
         fontFamily: 'Manrope, sans-serif',
@@ -93,8 +90,8 @@ export const WorkplaceIntro: React.FC<{ logoSrc?: string }> = ({
               height: 96,
               display: 'grid',
               placeItems: 'center',
-              transform: `scale(${interpolate(emblemProgress, [0, 1], [0.7, 1])})`,
-              opacity: interpolate(emblemProgress, [0, 0.6], [0, 1], {
+              transform: `scale(${interpolate(emblemProgress, [0, 1], [0.72, 1])})`,
+              opacity: interpolate(emblemProgress, [0, 0.55], [0, 1], {
                 extrapolateRight: 'clamp',
               }),
             }}
@@ -105,16 +102,16 @@ export const WorkplaceIntro: React.FC<{ logoSrc?: string }> = ({
                 cy={48}
                 r={RING_RADIUS}
                 fill="none"
-                stroke={WORKPLACE_COLORS.emeraldTrack}
-                strokeWidth={2}
+                stroke={WORKPLACE_COLORS.ringTrack}
+                strokeWidth={2.2}
               />
               <circle
                 cx={48}
                 cy={48}
                 r={RING_RADIUS}
                 fill="none"
-                stroke={WORKPLACE_COLORS.emeraldBright}
-                strokeWidth={2.4}
+                stroke={WORKPLACE_COLORS.emerald}
+                strokeWidth={2.6}
                 strokeLinecap="round"
                 strokeDasharray={RING_CIRCUMFERENCE}
                 strokeDashoffset={RING_CIRCUMFERENCE * (1 - ringProgress)}
@@ -125,14 +122,14 @@ export const WorkplaceIntro: React.FC<{ logoSrc?: string }> = ({
               style={{
                 width: 72,
                 height: 72,
-                borderRadius: '50%',
+                borderRadius: 22,
                 backgroundColor: WORKPLACE_COLORS.medallionBg,
-                border: '1px solid rgba(244, 243, 239, 0.22)',
                 display: 'grid',
                 placeItems: 'center',
+                boxShadow: '0 10px 24px -10px rgba(20, 31, 26, 0.28)',
               }}
             >
-              <img src={logoSrc} alt="JOKI.IN" style={{ width: 42, height: 42, objectFit: 'contain' }} />
+              <img src={logoSrc} alt="JOKI.IN" style={{ width: 40, height: 40, objectFit: 'contain' }} />
             </div>
           </div>
         </Sequence>
@@ -140,11 +137,11 @@ export const WorkplaceIntro: React.FC<{ logoSrc?: string }> = ({
         <div style={{ overflow: 'hidden', marginTop: 18 }}>
           <div
             style={{
-              color: WORKPLACE_COLORS.ivory,
+              color: WORKPLACE_COLORS.inkPrimary,
               fontSize: 15,
               fontWeight: 700,
               letterSpacing: '0.28em',
-              transform: `translate3d(0, ${interpolate(wordmarkProgress, [0, 1], [24, 0])}px, 0)`,
+              transform: `translate3d(0, ${interpolate(wordmarkProgress, [0, 1], [22, 0])}px, 0)`,
               opacity: interpolate(wordmarkProgress, [0, 0.7], [0, 1], { extrapolateRight: 'clamp' }),
             }}
           >
@@ -155,8 +152,9 @@ export const WorkplaceIntro: React.FC<{ logoSrc?: string }> = ({
         <div style={{ overflow: 'hidden', marginTop: 6 }}>
           <div
             style={{
-              color: WORKPLACE_COLORS.muted,
-              fontSize: 13,
+              color: WORKPLACE_COLORS.inkSecondary,
+              fontFamily: 'Fraunces, Georgia, serif',
+              fontSize: 15,
               fontWeight: 500,
               transform: `translate3d(0, ${interpolate(subtitleProgress, [0, 1], [18, 0])}px, 0)`,
               opacity: interpolate(subtitleProgress, [0, 0.8], [0, 1], { extrapolateRight: 'clamp' }),
@@ -169,10 +167,10 @@ export const WorkplaceIntro: React.FC<{ logoSrc?: string }> = ({
         <div
           style={{
             marginTop: 18,
-            width: 120,
-            height: 2,
+            width: 128,
+            height: 2.5,
             borderRadius: 999,
-            backgroundColor: WORKPLACE_COLORS.emeraldTrack,
+            backgroundColor: WORKPLACE_COLORS.hairlineTrack,
             overflow: 'hidden',
           }}
         >
@@ -180,7 +178,7 @@ export const WorkplaceIntro: React.FC<{ logoSrc?: string }> = ({
             style={{
               width: '100%',
               height: '100%',
-              background: `linear-gradient(90deg, ${WORKPLACE_COLORS.emerald}, ${WORKPLACE_COLORS.emeraldBright})`,
+              backgroundColor: WORKPLACE_COLORS.emerald,
               transformOrigin: 'left center',
               transform: `scaleX(${interpolate(barProgress, [0, 1], [0.06, 1])})`,
             }}

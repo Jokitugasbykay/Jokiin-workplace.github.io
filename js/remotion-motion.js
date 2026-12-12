@@ -14,14 +14,14 @@
   const TICK_LENGTH = 34;
 
   const SPRING_CONFIGS = {
-    medallion: { damping: 16, stiffness: 210, mass: 0.85 },
+    medallion: { damping: 16, stiffness: 205, mass: 0.85 },
     wordmark: { damping: 20, stiffness: 185, mass: 0.8 },
     subtitle: { damping: 22, stiffness: 175, mass: 0.85 },
     bar: { damping: 26, stiffness: 140, mass: 0.9 },
     outro: { damping: 24, stiffness: 240, mass: 0.75, overshootClamping: true },
     loginStagger: { damping: 21, stiffness: 195, mass: 0.82 },
-    curtainCheck: { damping: 15, stiffness: 220, mass: 0.8 },
-    curtainExit: { damping: 24, stiffness: 210, mass: 0.8, overshootClamping: true },
+    curtainCheck: { damping: 15, stiffness: 200, mass: 0.82 },
+    curtainExit: { damping: 24, stiffness: 200, mass: 0.85, overshootClamping: true },
     shellSettle: { damping: 22, stiffness: 205, mass: 0.82, overshootClamping: true },
   };
 
@@ -140,7 +140,7 @@
 
   function renderIntroFrame(frame, els) {
     const emblemP = spring({ frame, fps: FPS, config: SPRING_CONFIGS.medallion });
-    const ringP = interpolate(frame, [0, 30], [0, 1], { easing: Easing.outCubic });
+    const ringP = interpolate(frame, [0, 34], [0, 1], { easing: Easing.outCubic });
     const wordmarkP = spring({ frame, delay: 10, fps: FPS, config: SPRING_CONFIGS.wordmark });
     const subP = spring({ frame, delay: 16, fps: FPS, config: SPRING_CONFIGS.subtitle });
     const barP = spring({ frame, delay: 8, fps: FPS, config: SPRING_CONFIGS.bar });
@@ -185,7 +185,7 @@
 
     if (cancelIntro) cancelIntro();
     cancelIntro = playTimeline({
-      durationFrames: 48,
+      durationFrames: 50,
       fps: FPS,
       onFrame: (f) => renderIntroFrame(f, els),
     });
@@ -224,7 +224,7 @@
         const p = spring({ frame: f, fps: FPS, config: SPRING_CONFIGS.outro });
         if (stage) {
           const y = interpolate(p, [0, 1], [0, -14]);
-          const sc = interpolate(p, [0, 1], [1, 1.035]);
+          const sc = interpolate(p, [0, 1], [1, 1.03]);
           stage.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
           stage.style.opacity = interpolate(p, [0, 0.72], [1, 0]).toFixed(3);
         }
@@ -309,6 +309,10 @@
     });
   }
 
+  /**
+   * 5-second (300 frames at 60fps) Remotion Welcome Transition ("Selamat datang, Kak ...")
+   * Light warm-ivory #F7F6F2 canvas matching dashboard Foto 4.
+   */
   function playLoginTransition(adminName) {
     const overlay = document.getElementById('login-transition-overlay');
     if (!overlay) {
@@ -321,10 +325,14 @@
     }
 
     const inner = document.getElementById('remotion-curtain-inner');
+    const halo = document.getElementById('remotion-curtain-halo');
     const circle = document.getElementById('remotion-check-circle');
     const tick = document.getElementById('remotion-check-tick');
     const kicker = document.getElementById('remotion-curtain-kicker');
     const greeting = document.getElementById('remotion-curtain-greeting');
+    const subtitle = document.getElementById('remotion-curtain-sub');
+    const bar = document.getElementById('remotion-curtain-bar');
+
     if (greeting) {
       greeting.textContent = adminName ? `Selamat datang, Kak ${adminName}` : 'Selamat datang';
     }
@@ -335,15 +343,23 @@
 
     let shellStarted = false;
     cancelCurtain = playTimeline({
-      durationFrames: 48,
+      durationFrames: 300,
       fps: FPS,
       onFrame: (f) => {
         const cardP = spring({ frame: f, fps: FPS, config: SPRING_CONFIGS.curtainCheck });
-        const ringP = interpolate(f, [0, 16], [0, 1], { easing: Easing.outCubic });
-        const tickP = interpolate(f, [8, 22], [0, 1], { easing: Easing.outCubic });
-        const textP = spring({ frame: f, delay: 9, fps: FPS, config: SPRING_CONFIGS.wordmark });
-        const exitP = spring({ frame: f, delay: 30, fps: FPS, config: SPRING_CONFIGS.curtainExit });
+        const ringP = interpolate(f, [4, 36], [0, 1], { easing: Easing.outCubic });
+        const tickP = interpolate(f, [14, 42], [0, 1], { easing: Easing.outCubic });
+        const haloP = interpolate(f, [20, 95], [0, 1], { easing: Easing.outCubic });
+        const textP = spring({ frame: f, delay: 22, fps: FPS, config: SPRING_CONFIGS.wordmark });
+        const subP = spring({ frame: f, delay: 42, fps: FPS, config: SPRING_CONFIGS.subtitle });
+        const barP = interpolate(f, [40, 260], [0.04, 1], { easing: Easing.inOutCubic });
+        const exitP = spring({ frame: f, delay: 262, fps: FPS, config: SPRING_CONFIGS.curtainExit });
 
+        if (halo) {
+          const hs = interpolate(haloP, [0, 1], [0.88, 1.45]);
+          halo.style.transform = `scale(${hs.toFixed(4)})`;
+          halo.style.opacity = interpolate(haloP, [0, 0.25, 1], [0, 0.6, 0]).toFixed(3);
+        }
         if (circle) {
           circle.style.strokeDasharray = `${CHECK_CIRCUMFERENCE.toFixed(2)}`;
           circle.style.strokeDashoffset = (CHECK_CIRCUMFERENCE * (1 - ringP)).toFixed(2);
@@ -353,7 +369,7 @@
           tick.style.strokeDashoffset = (TICK_LENGTH * (1 - tickP)).toFixed(2);
         }
         if (inner) {
-          const sc = interpolate(cardP, [0, 1], [0.9, 1], { extrapolateLeft: 'extend', extrapolateRight: 'extend' });
+          const sc = interpolate(cardP, [0, 1], [0.92, 1], { extrapolateLeft: 'extend', extrapolateRight: 'extend' });
           const liftY = interpolate(exitP, [0, 1], [0, -14]);
           inner.style.transform = `translate3d(0, ${liftY.toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
           inner.style.opacity = Math.min(
@@ -371,8 +387,16 @@
           greeting.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
           greeting.style.opacity = interpolate(textP, [0, 0.8], [0, 1]).toFixed(3);
         }
+        if (subtitle) {
+          const y = interpolate(subP, [0, 1], [10, 0]);
+          subtitle.style.transform = `translate3d(0, ${y.toFixed(2)}px, 0)`;
+          subtitle.style.opacity = interpolate(subP, [0, 0.85], [0, 1]).toFixed(3);
+        }
+        if (bar) {
+          bar.style.transform = `scaleX(${barP.toFixed(4)})`;
+        }
 
-        if (f >= 30 && !shellStarted) {
+        if (f >= 262 && !shellStarted) {
           shellStarted = true;
           playAppShellEntrance();
         }

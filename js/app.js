@@ -322,6 +322,8 @@ async function handleLogin(email, password, rememberMe) {
 
   errorBox.style.display = 'none';
   submitBtn.disabled = true;
+  submitBtn.classList.add('is-morphing');
+  submitBtn.classList.remove('is-verified');
   btnText.style.display = 'none';
   btnSpinner.style.display = 'inline-flex';
 
@@ -354,6 +356,7 @@ async function handleLogin(email, password, rememberMe) {
     } catch (_) {}
 
     state.admin = { ...profile, avatar_url: data.user.user_metadata?.avatar_url || data.user.user_metadata?.picture || profile.avatar_url };
+    submitBtn.classList.add('is-verified');
     showAppShell({ fromLogin: true });
     await loadData();
     startLiveUpdates();
@@ -362,6 +365,7 @@ async function handleLogin(email, password, rememberMe) {
     errorBox.style.display = 'block';
   } finally {
     submitBtn.disabled = false;
+    submitBtn.classList.remove('is-morphing', 'is-verified');
     btnText.style.display = 'inline';
     btnSpinner.style.display = 'none';
   }
