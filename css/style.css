@@ -4143,7 +4143,7 @@ body:has(#modal-order-detail.open) {
   font-size: 26px;
   font-weight: 800;
   line-height: 1;
-  color: #059669;
+  color: var(--revenue-green);
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
@@ -4277,6 +4277,118 @@ body:has(#modal-order-detail.open) {
   .skyline-footer {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+
+/* Contribution table on phone and tablet: 2D only, scrollable, 2x2 hairline stats */
+@media screen and (max-width: 1023px) {
+  .skyline-toggle-group,
+  .skyline-view-toggle {
+    display: none !important;
+  }
+
+  .skyline-card {
+    max-width: 100%;
+    overflow: hidden;
+  }
+
+  .skyline-admin-filter-bar {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 8px;
+    padding: 2px 0 12px;
+  }
+
+  .skyline-admin-chip {
+    min-height: 44px;
+    padding: 8px 14px;
+    font-size: 13px;
+  }
+
+  .skyline-admin-chip.active {
+    background: var(--accent-emerald);
+    border-color: var(--accent-emerald);
+    box-shadow: none;
+  }
+
+  .skyline-stage-outer {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    padding: 14px;
+    max-width: 100%;
+  }
+
+  .skyline-stage,
+  .skyline-2d-grid,
+  #skyline-2d-svg {
+    min-width: 680px;
+    overflow: visible;
+  }
+
+  .skyline-corner-stats {
+    display: none !important;
+  }
+
+  .skyline-stats-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+    padding-top: 0;
+    margin-top: 14px;
+    border-top: 1px solid #EFECE6;
+    border-bottom: 1px solid #EFECE6;
+  }
+
+  .skyline-stat-box {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 14px 4px;
+    gap: 4px;
+  }
+
+  .skyline-stat-box:nth-child(even) {
+    border-left: 1px solid #EFECE6;
+    padding-left: 16px;
+  }
+
+  .skyline-stat-box:nth-child(n + 3) {
+    border-top: 1px solid #EFECE6;
+  }
+
+  .skyline-stat-label {
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+
+  .skyline-stat-num {
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--revenue-green);
+  }
+
+  .skyline-stat-sub {
+    font-size: 12px;
+    color: var(--ink-secondary);
+    white-space: normal;
+  }
+
+  .skyline-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .skyline-legend-text {
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+
+  .skyline-swatch-btn {
+    width: 16px;
+    height: 16px;
   }
 }
 

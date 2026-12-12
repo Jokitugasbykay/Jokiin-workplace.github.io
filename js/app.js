@@ -1072,11 +1072,11 @@ function renderHomeSkyline() {
   const mount = document.getElementById('home-skyline-mount');
   if (!mount || typeof window.ContributionSkyline === 'undefined') return;
 
-  const isSupervisor = isOrderSupervisor(state.admin);
+  const canViewAll = isFounder(state.admin);
 
   // 1. Kumpulkan seluruh profil admin
   const allProfiles = state.profiles || [];
-  const adminProfiles = allProfiles.filter(p => p.role === 'admin');
+  let adminProfiles = allProfiles.filter(p => p.role === 'admin');
   if (state.admin && !adminProfiles.some(a => a.id === state.admin.id)) {
     adminProfiles.unshift(state.admin);
   }
@@ -1085,22 +1085,23 @@ function renderHomeSkyline() {
 
   // 2. Tentukan target admin yang sedang dipilih
   // ATURAN HAK AKSES:
-  // Admin biasa (non-supervisor, contoh: Salsa) HANYA BISA melihat kontribusinya sendiri.
-  // Supervisor/Founder (Kayla & Riski) dapat beralih memilih admin tim untuk evaluasi individual.
-  // Opsi agregat "Semua Tim" ditiadakan sepenuhnya karena ini metrik kontribusi per admin.
-  if (!isSupervisor) {
+  // Admin dan Supervisor HANYA BISA melihat contributor miliknya sendiri.
+  // Hanya Founder yang dapat melihat dan beralih antar seluruh contributor tim.
+  if (!canViewAll) {
     state.selectedSkylineAdminId = state.admin ? state.admin.id : (adminProfiles[0]?.id || null);
+    adminProfiles = adminProfiles.filter(a => state.admin && String(a.id) === String(state.admin.id));
+    if (!adminProfiles.length && state.admin) adminProfiles = [state.admin];
   } else {
-    if (!state.selectedSkylineAdminId || state.selectedSkylineAdminId === 'all' || !adminProfiles.some(a => a.id === state.selectedSkylineAdminId)) {
+    if (!state.selectedSkylineAdminId || state.selectedSkylineAdminId === 'all' || !adminProfiles.some(a => String(a.id) === String(state.selectedSkylineAdminId))) {
       state.selectedSkylineAdminId = state.admin?.id || (adminProfiles[0]?.id) || null;
     }
   }
 
-  // 3. Susun daftar filter admin (HANYA untuk supervisor jika ada lebih dari 1 admin)
+  // 3. Susun daftar filter admin (HANYA untuk Founder jika ada lebih dari 1 admin)
   let adminFilterList = [];
-  if (isSupervisor && adminProfiles.length > 1) {
+  if (canViewAll && adminProfiles.length > 1) {
     adminFilterList = adminProfiles.map(a => {
-      const isMe = state.admin && a.id === state.admin.id;
+      const isMe = state.admin && String(a.id) === String(state.admin.id);
       const nickname = profileNickname(a);
       const count = allOrders.filter(o => o.assigned_to === a.id && o.status !== 'cancelled').length;
       return {
@@ -1113,7 +1114,7 @@ function renderHomeSkyline() {
   }
 
   // 4. Hitung kontribusi per hari untuk admin yang dipilih
-  const targetAdmin = adminProfiles.find(a => a.id === state.selectedSkylineAdminId) || state.admin;
+  const targetAdmin = adminProfiles.find(a => String(a.id) === String(state.selectedSkylineAdminId)) || state.admin;
   const adminName = profileNickname(targetAdmin);
 
   // Filter HANYA order yang dikerjakan oleh admin target
@@ -1135,14 +1136,19 @@ function renderHomeSkyline() {
 
   const contributionData = Array.from(countsMap.entries()).map(([date, count]) => ({ date, count }));
 
-  const title = `<span style="font-weight: 800; font-variant-numeric: tabular-nums;">{total}</span> order dikerjakan oleh Admin ${adminName} dalam 1 tahun terakhir`;
-  const subheading = `Visualisasi isometric 3D skyline kontribusi dan performa pengerjaan order oleh Admin ${adminName}.`;
+  const isMobile = (window.innerWidth || 0) > 0 && window.innerWidth < 1024;
+  const title = `<span style="font-weight: 800; font-variant-numeric: tabular-nums;">{total}</span> order dikerjakan oleh Admin ${escapeHtml(adminName)} dalam 1 tahun terakhir`;
+  const subheadingDesktop = `Visualisasi isometric 3D skyline kontribusi dan performa pengerjaan order oleh Admin ${adminName}.`;
+  const subheadingMobile = `Ringkasan kontribusi dan performa pengerjaan order oleh Admin ${adminName}.`;
 
   const options = {
     view: '3d',
     palette: 'emerald',
     title: title,
-    subheading: subheading,
+    subheading: isMobile ? subheadingMobile : subheadingDesktop,
+    subheadingDesktop,
+    subheadingMobile,
+    currentAdmin: state.admin,
     unit: 'order',
     unitPlural: 'order',
     data: contributionData,

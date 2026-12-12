@@ -7,6 +7,24 @@
 (function (window) {
   'use strict';
 
+  const FOUNDER_FALLBACK_ID = '92e7a1cb-2136-496a-913b-00cd402c04f5';
+  const isMobileViewport = () => {
+    if (typeof window === 'undefined') return false;
+    if (window.innerWidth > 0) return window.innerWidth < 1024;
+    return Boolean(window.matchMedia?.('(max-width: 1023px)')?.matches);
+  };
+  const isFounderUser = (admin) => {
+    if (!admin || admin.role !== 'admin') return false;
+    if (admin.workplace_role) return admin.workplace_role === 'founder';
+    return admin.id === FOUNDER_FALLBACK_ID;
+  };
+  const escHtml = (str) => String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
   const DAY_MS = 86400000;
 
   const clamp01 = (v) => (v > 0 ? (v < 1 ? v : 1) : 0);
@@ -266,7 +284,9 @@
         options
       );
 
-      this.currentView = this.options.view;
+      this.preferredView = this.options.view || '3d';
+      this.currentView = isMobileViewport() ? '2d' : this.preferredView;
+      this.mobileScrollSynced = false;
       this.legendLevel = -1;
       this.activeIdx = -1;
       this.tipW = 0;
@@ -275,6 +295,7 @@
     }
 
     initDOM() {
+      const mobile = isMobileViewport();
       this.mountEl.innerHTML = `
         <section class="skyline-card">
           <header class="skyline-header">
@@ -282,9 +303,9 @@
               <h3 class="skyline-heading" id="skyline-header-title">
                 ${this.options.title}
               </h3>
-              <p class="skyline-subheading" id="skyline-subheading">Memuat statistik 3D heat map...</p>
+              <p class="skyline-subheading" id="skyline-subheading">${mobile ? 'Memuat tabel kontribusi...' : 'Memuat statistik 3D heat map...'}</p>
             </div>
-            <div class="skyline-toggle-group" role="group" aria-label="Tampilan grafik">
+            <div class="skyline-toggle-group skyline-view-toggle" id="skyline-toggle-group" role="group" aria-label="Tampilan grafik" style="${mobile ? 'display:none;' : ''}">
               <span class="skyline-toggle-indicator" id="skyline-toggle-ind"></span>
               <button type="button" class="skyline-toggle-btn" id="skyline-btn-2d" title="Tampilan 2D Heat Map" aria-label="Tampilan 2D Heat Map">
                 <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor">
@@ -337,10 +358,12 @@
         </section>
       `;
 
+      this.stageOuter = this.mountEl.querySelector('.skyline-stage-outer');
       this.stage = this.mountEl.querySelector('#skyline-stage');
       this.canvas = this.mountEl.querySelector('#skyline-canvas');
       this.tooltip = this.mountEl.querySelector('#skyline-tooltip');
       this.tipContent = this.mountEl.querySelector('#skyline-tip-content');
+      this.toggleGroup = this.mountEl.querySelector('#skyline-toggle-group');
       this.btn2D = this.mountEl.querySelector('#skyline-btn-2d');
       this.btn3D = this.mountEl.querySelector('#skyline-btn-3d');
       this.toggleInd = this.mountEl.querySelector('#skyline-toggle-ind');
@@ -359,6 +382,8 @@
     }
 
     setView(view) {
+      if (isMobileViewport()) view = '2d';
+      this.preferredView = view;
       if (this.currentView === view) return;
       this.currentView = view;
       this.target = view === '3d' ? 1 : 0;
@@ -367,16 +392,29 @@
         this.yawGoal = 0;
         this.elevGoal = 0;
       }
-      this.hint.textContent =
-        this.currentView === '3d'
-          ? 'Geser untuk memutar sudut 3D · Klik ganda untuk reset'
-          : 'Arahkan kursor pada kotak untuk detail · Gunakan tombol panah untuk menjelajah';
+      this.updateHintCopy();
       this.updateCornerStatsVisibility();
       this.kick();
     }
 
+    updateHintCopy() {
+      if (!this.hint) return;
+      if (isMobileViewport()) {
+        this.hint.textContent = 'Geser tabel untuk melihat bulan lainnya · Ketuk kotak untuk detail';
+        return;
+      }
+      this.hint.textContent =
+        this.currentView === '3d'
+          ? 'Geser untuk memutar sudut 3D · Klik ganda untuk reset'
+          : 'Arahkan kursor pada kotak untuk detail · Gunakan tombol panah untuk menjelajah';
+    }
+
     updateToggleUI() {
-      const is3D = this.currentView === '3d';
+      const mobile = isMobileViewport();
+      if (this.toggleGroup) {
+        this.toggleGroup.style.display = mobile ? 'none' : 'inline-flex';
+      }
+      const is3D = !mobile && this.currentView === '3d';
       this.btn2D.classList.toggle('active', !is3D);
       this.btn3D.classList.toggle('active', is3D);
       this.toggleInd.style.transform = is3D ? 'translateX(100%)' : 'translateX(0)';
@@ -386,18 +424,24 @@
 
     setAdminFilters(admins, activeId, onSelect) {
       if (!this.adminFilterBar) return;
-      if (!admins || !admins.length || admins.length <= 1) {
+      const actor = this.options.currentAdmin || window.state?.admin || null;
+      const founderAccess = actor ? isFounderUser(actor) : true;
+      let visibleAdmins = Array.isArray(admins) ? admins : [];
+      if (!founderAccess && actor?.id) {
+        visibleAdmins = visibleAdmins.filter(a => String(a.id) === String(actor.id));
+      }
+      if (!founderAccess || !visibleAdmins.length || visibleAdmins.length <= 1) {
         this.adminFilterBar.style.display = 'none';
         this.adminFilterBar.innerHTML = '';
         return;
       }
       this.adminFilterBar.style.display = 'flex';
-      this.adminFilterBar.innerHTML = admins.map(adm => {
-        const isActive = adm.id === activeId;
+      this.adminFilterBar.innerHTML = visibleAdmins.map(adm => {
+        const isActive = String(adm.id) === String(activeId);
         return `
-          <button type="button" class="skyline-admin-chip ${isActive ? 'active' : ''}" data-admin-id="${adm.id}" title="Lihat kontribusi ${adm.label}">
-            <span>${adm.label}</span>
-            <span class="skyline-admin-chip-badge">${adm.count}</span>
+          <button type="button" class="skyline-admin-chip ${isActive ? 'active' : ''}" data-admin-id="${escHtml(adm.id)}" title="Lihat kontribusi ${escHtml(adm.label)}">
+            <span>${escHtml(adm.label)}</span>
+            <span class="skyline-admin-chip-badge">${escHtml(adm.count)}</span>
           </button>
         `;
       }).join('');
@@ -414,6 +458,9 @@
       this.options.data = data;
       if (options.title !== undefined) this.options.title = options.title;
       if (options.subheading !== undefined) this.options.subheading = options.subheading;
+      if (options.subheadingDesktop !== undefined) this.options.subheadingDesktop = options.subheadingDesktop;
+      if (options.subheadingMobile !== undefined) this.options.subheadingMobile = options.subheadingMobile;
+      if (options.currentAdmin !== undefined) this.options.currentAdmin = options.currentAdmin;
       if (options.unit !== undefined) this.options.unit = options.unit;
       if (options.unitPlural !== undefined) this.options.unitPlural = options.unitPlural;
       this.rebuildModel();
@@ -446,11 +493,19 @@
         this.headerTitle.innerHTML = `<span style="font-weight: 800; font-variant-numeric: tabular-nums;">${nf.format(stats.total)}</span> order dikerjakan dalam 1 tahun terakhir`;
       }
 
-      if (this.options.subheading) {
+      const mobile = isMobileViewport();
+      if (mobile && this.options.subheadingMobile) {
+        this.subheading.textContent = this.options.subheadingMobile;
+      } else if (!mobile && this.options.subheadingDesktop) {
+        this.subheading.textContent = this.options.subheadingDesktop;
+      } else if (this.options.subheading) {
         this.subheading.textContent = this.options.subheading;
       } else {
-        this.subheading.textContent = `Visualisasi isometric 3D skyline performa kontribusi pengerjaan order admin.`;
+        this.subheading.textContent = mobile
+          ? 'Ringkasan kontribusi dan performa pengerjaan order admin.'
+          : 'Visualisasi isometric 3D skyline performa kontribusi pengerjaan order admin.';
       }
+      this.updateHintCopy();
 
       this.renderStatCards(stats, nf, dfy);
     }
@@ -526,7 +581,7 @@
     }
 
     updateCornerStatsVisibility() {
-      const is3D = this.currentView === '3d';
+      const is3D = !isMobileViewport() && this.currentView === '3d';
       const isWide = this.W >= 560;
       const showCorners = is3D && isWide;
       this.cornerTR.style.display = showCorners ? 'flex' : 'none';
@@ -610,8 +665,13 @@
       }
 
       // Resize Observer
+      this.lastViewportMobile = isMobileViewport();
       const ro = new ResizeObserver(() => {
-        if (Math.round(this.stage.clientWidth) !== this.W) this.relayout();
+        const mobileNow = isMobileViewport();
+        if (mobileNow !== this.lastViewportMobile || Math.round(this.stage.clientWidth) !== this.W) {
+          this.lastViewportMobile = mobileNow;
+          this.relayout();
+        }
       });
       ro.observe(this.stage);
     }
@@ -619,7 +679,7 @@
     enter() {
       if (this.entered) return;
       this.entered = true;
-      this.target = this.currentView === '3d' ? 1 : 0;
+      this.target = !isMobileViewport() && this.currentView === '3d' ? 1 : 0;
       this.kick();
     }
 
@@ -665,7 +725,9 @@
       const b = toRGB(cs.backgroundColor, null);
       this.bg = b || (luminance(this.fg) > 0.5 ? [10, 10, 10] : [255, 255, 255]);
       this.isDark = luminance(this.bg) < 0.45;
-      this.font = '400 10px Plus Jakarta Sans, sans-serif';
+      this.font = isMobileViewport()
+        ? '500 11px Plus Jakarta Sans, sans-serif'
+        : '400 10px Plus Jakarta Sans, sans-serif';
 
       const pal = resolvePalette(this.options.palette, this.isDark);
       const empty = mixRGB(this.bg, this.fg, this.isDark ? 0.11 : 0.075);
@@ -740,18 +802,51 @@
     }
 
     relayout() {
-      const w = Math.round(this.stage.clientWidth);
-      if (!w || !this.n) return;
-      this.W = w;
+      const mobile = isMobileViewport();
+      if (!mobile) {
+        this.stage.style.width = '';
+        this.stage.style.overflow = '';
+      }
+      const outerW = this.stageOuter ? Math.round(this.stageOuter.clientWidth) : 0;
+      const stageW = Math.round(this.stage.clientWidth);
+      const baseW = outerW || stageW;
+      if (!baseW || !this.n) return;
+      if (mobile) {
+        this.currentView = '2d';
+        this.target = 0;
+        this.t = 0;
+        this.yaw = 0;
+        this.elev = 0;
+        this.yawGoal = 0;
+        this.elevGoal = 0;
+      } else if (this.preferredView === '3d' && this.currentView !== '3d') {
+        this.currentView = '3d';
+        this.target = 1;
+      }
+      this.updateToggleUI();
+      this.updateHintCopy();
+
+      if (mobile && this.options.subheadingMobile) {
+        this.subheading.textContent = this.options.subheadingMobile;
+      } else if (!mobile && this.options.subheadingDesktop) {
+        this.subheading.textContent = this.options.subheadingDesktop;
+      }
+
+      const minMobileCanvasW = Math.max(820, (this.weeks || 53) * 15 + this.labelW);
+      this.W = mobile ? Math.max(baseW, minMobileCanvasW) : stageW || baseW;
       this.gutter = this.W < 520 ? 0 : this.labelW;
       this.dpr = Math.min(2, window.devicePixelRatio || 1);
 
+      this.stage.style.width = mobile ? `${this.W}px` : '';
+      this.stage.style.overflow = mobile ? 'visible' : '';
+      this.canvas.style.touchAction = mobile ? 'pan-x pan-y' : 'pan-y';
+
       const b2 = this.extent(camera(0), 0, true);
-      this.H2 = 20 + 4 + ((b2.maxy - b2.miny) / (b2.maxx - b2.minx)) * (this.W - this.gutter - 4);
+      this.H2 = 24 + 4 + ((b2.maxy - b2.miny) / (b2.maxx - b2.minx)) * (this.W - this.gutter - 4);
       const b3 = this.extent(camera(1), 1, true);
       const natural = ((b3.maxy - b3.miny) / (b3.maxx - b3.minx)) * (this.W - 40) + 40;
       this.H3 = Math.max(Math.min(natural, this.W * 0.72, 620), Math.min(natural, 240));
-      this.Hmax = Math.ceil(Math.max(this.H2, this.H3));
+      this.Hmax = Math.ceil(mobile ? this.H2 : Math.max(this.H2, this.H3));
 
       this.canvas.width = Math.round(this.W * this.dpr);
       this.canvas.height = Math.round(this.Hmax * this.dpr);
@@ -761,6 +856,12 @@
 
       this.updateCornerStatsVisibility();
       this.draw();
+      if (mobile && !this.mobileScrollSynced && this.stageOuter && this.stageOuter.scrollWidth > this.stageOuter.clientWidth) {
+        this.stageOuter.scrollLeft = this.stageOuter.scrollWidth;
+        this.mobileScrollSynced = true;
+      } else if (!mobile) {
+        this.mobileScrollSynced = false;
+      }
     }
 
     draw() {
@@ -950,7 +1051,10 @@
           py(this.wk[i] + off, this.dy[i] + off + w, z)
         );
         const half = this.tipW / 2;
-        const cx = Math.min(this.W - half - 4, Math.max(half + 4, tx));
+        const scrollHost = this.stageOuter || this.stage;
+        const viewLeft = scrollHost.scrollLeft || 0;
+        const viewW = scrollHost.clientWidth || this.W;
+        const cx = Math.min(viewLeft + viewW - half - 4, Math.max(viewLeft + half + 4, tx));
         this.tooltip.style.transform = `translate(${(cx - half).toFixed(1)}px, ${(ty - 10).toFixed(1)}px) translateY(-100%)`;
         this.tooltip.style.setProperty('--arrow', `${(tx - cx + half).toFixed(1)}px`);
       }
@@ -1062,7 +1166,7 @@
 
       const onDown = (ev) => {
         if (ev.button !== 0) return;
-        const can = this.options.orbit && this.target === 1;
+        const can = this.options.orbit && this.target === 1 && !isMobileViewport();
         drag = {
           id: ev.pointerId,
           x: ev.clientX,
