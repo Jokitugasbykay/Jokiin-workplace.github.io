@@ -127,7 +127,6 @@ const state = {
   sanctions: null,
   withdrawals: [],
   admin: null,
-  returningAdmin: null,
   orders: [],
   paymentOrders: [],
   services: [],
@@ -150,8 +149,7 @@ const state = {
   ordersBaselineLoaded: false,
   checkoutBaselineLoaded: false,
   loading: false,
-  liveUpdateTimer: null,
-  countdownTimer: null
+  liveUpdateTimer: null
 };
 
 window.state = state;
@@ -502,10 +500,6 @@ function stopLiveUpdates() {
   if (state.liveUpdateTimer) {
     clearInterval(state.liveUpdateTimer);
     state.liveUpdateTimer = null;
-  }
-  if (state.countdownTimer) {
-    clearInterval(state.countdownTimer);
-    state.countdownTimer = null;
   }
 }
 
@@ -4194,13 +4188,6 @@ function renderStatusBadge(status) {
 function getCustomerName(ord) {
   if (!ord) return 'Pelanggan';
   return ord.customer?.name || ord.customer?.nama || ord.nama || ord.customerName || 'Pelanggan';
-}
-
-function getWorkerLabel(ord) {
-  if (!ord.assigned_to) return 'Dikerjakan oleh: Belum diambil';
-  const worker = state.profiles.find(p => p.id === ord.assigned_to);
-  const name = worker ? profileNickname(worker) : 'Admin';
-  return `Dikerjakan oleh Admin ${name}`;
 }
 
 function getCustomerMaxEstimateHours(ord) {

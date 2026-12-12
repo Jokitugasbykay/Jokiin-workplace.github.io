@@ -62,7 +62,7 @@ for (const id of [
 ]) {
   assert.ok(html.includes(`id="${id}"`), `index.html missing #${id}`);
 }
-assert.ok(html.includes('./js/remotion-motion.js?v=1'), 'index.html must load remotion-motion.js');
+assert.ok(html.includes('./js/remotion-motion.js?v='), 'index.html must load remotion-motion.js');
 
 const sw = fs.readFileSync(path.join(__dirname, 'service-worker.js'), 'utf8');
 assert.ok(sw.includes('./js/remotion-motion.js'), 'Service Worker must precache remotion-motion.js');

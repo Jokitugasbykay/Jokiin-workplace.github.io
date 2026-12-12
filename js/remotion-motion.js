@@ -101,8 +101,6 @@
     return y0 + (y1 - y0) * t;
   }
 
-  let activeRafs = new Set();
-
   function playTimeline({ durationFrames, fps = FPS, onFrame, onComplete }) {
     if (prefersReducedMotion()) {
       onFrame(durationFrames);
@@ -120,7 +118,6 @@
       const frame = Math.min(durationFrames, elapsedSec * fps);
       onFrame(frame);
       if (frame >= durationFrames) {
-        activeRafs.delete(cancel);
         if (onComplete) onComplete();
         return;
       }
@@ -130,10 +127,8 @@
     const cancel = () => {
       cancelled = true;
       if (rafId) cancelAnimationFrame(rafId);
-      activeRafs.delete(cancel);
     };
 
-    activeRafs.add(cancel);
     onFrame(0);
     rafId = requestAnimationFrame(step);
     return cancel;
