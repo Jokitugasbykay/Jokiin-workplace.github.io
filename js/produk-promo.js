@@ -152,24 +152,88 @@
         return;
       }
 
-      titleEl.textContent = title;
-      msgEl.textContent = message;
-      modal.classList.add('active');
-      modal.style.display = 'flex';
+      if (titleEl) titleEl.textContent = title;
+      if (msgEl) msgEl.textContent = message;
+      okBtn.onclick = null;
+      modal.classList.add('open');
+      modal.style.display = '';
 
+      let settled = false;
       const cleanup = (result) => {
-        modal.classList.remove('active');
+        if (settled) return;
+        settled = true;
+        modal.classList.remove('open');
         modal.style.display = '';
         okBtn.removeEventListener('click', onOk);
         cancelBtn.removeEventListener('click', onCancel);
+        modal.removeEventListener('click', onOverlayClick);
+        document.removeEventListener('keydown', onKeyDown);
         resolve(result);
       };
       const onOk = () => cleanup(true);
       const onCancel = () => cleanup(false);
+      const onOverlayClick = (e) => {
+        if (e.target === modal) cleanup(false);
+      };
+      const onKeyDown = (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          cleanup(false);
+        }
+      };
 
       okBtn.addEventListener('click', onOk);
       cancelBtn.addEventListener('click', onCancel);
+      modal.addEventListener('click', onOverlayClick);
+      document.addEventListener('keydown', onKeyDown);
     });
+  }
+
+  function isUnlimitedStockValue(val) {
+    if (val === null || val === undefined) return true;
+    if (typeof val === 'number') return false;
+    const trimmed = String(val).trim();
+    if (!trimmed || trimmed === '-') return true;
+    return /^(tidak|tak|tanpa)\s*(terbatas|batas)$|^unlimited$/i.test(trimmed);
+  }
+
+  /**
+   * Normalizes stock input from forms or DB rows:
+   * - non-negative integer strings/numbers -> integer
+   * - empty / "-" / "Tidak terbatas" / "tak terbatas" / "unlimited" -> null (unlimited)
+   */
+  function parseStockInput(raw) {
+    if (typeof raw === 'number' && Number.isFinite(raw)) {
+      return Math.max(0, Math.floor(raw));
+    }
+    const trimmed = String(raw ?? '').trim();
+    if (/^\d+$/.test(trimmed)) {
+      return Math.max(0, parseInt(trimmed, 10));
+    }
+    if (isUnlimitedStockValue(trimmed)) {
+      return null;
+    }
+    return trimmed;
+  }
+
+  function formatStockInputValue(stok) {
+    return isUnlimitedStockValue(stok) ? 'Tidak terbatas' : String(stok);
+  }
+
+  function renderStockCellHtml(product) {
+    if (isUnlimitedStockValue(product?.stok)) {
+      return '<span style="color:#0e8a5c;font-weight:600;font-size:12px;">Tidak terbatas</span>';
+    }
+    if (product.is_limited_edition) {
+      return `<span style="font-weight:700;color:#b45309;background:#fef3c7;padding:3px 8px;border-radius:6px;font-size:12px;">${escapeStr(product.stok)} Slot</span>`;
+    }
+    return `<span style="color:#6b7785;font-size:12px;">${escapeStr(product.stok)}</span>`;
+  }
+
+  function formatMobileKuotaText(product) {
+    if (isUnlimitedStockValue(product?.stok)) return 'Tidak terbatas';
+    if (product.is_limited_edition) return `Slot: ${escapeStr(product.stok)}`;
+    return `Stok: ${escapeStr(product.stok)}`;
   }
 
   function mapDbServiceToProduct(s) {
@@ -183,7 +247,7 @@
       deskripsi: s.description || s.deskripsi || '',
       harga_dasar: Number(s.price || s.harga_dasar || 0),
       diskon_persen: Number(s.sale_percent || s.diskon_persen || 0),
-      stok: typeof s.stok === 'number' ? s.stok : (s.stok !== undefined && s.stok !== null && s.stok !== '' && !isNaN(Number(s.stok)) ? Number(s.stok) : (isLimited ? 0 : null)),
+      stok: parseStockInput(s.stok),
       is_active: isActive,
       is_limited_edition: isLimited,
       status: s.status || (isActive ? 'active' : 'inactive'),
@@ -548,8 +612,8 @@
           submitBtn.textContent = 'Menyimpan...';
         }
 
-        const isStockNumber = /^\d+$/.test(stokInput);
-        const finalStok = isStockNumber ? parseInt(stokInput, 10) : (stokInput || 'Tidak terbatas');
+        const parsedStok = parseStockInput(stokInput);
+        const dbNumericStok = typeof parsedStok === 'number' ? parsedStok : null;
 
         const newServiceObj = {
           name: nama,
@@ -558,6 +622,7 @@
           sale_percent: diskon,
           status: isActive ? 'active' : 'inactive',
           is_active: isActive,
+          stok: dbNumericStok,
           slug: slugify(nama)
         };
 
@@ -578,7 +643,7 @@
           deskripsi: deskripsi,
           harga_dasar: harga,
           diskon_persen: diskon,
-          stok: finalStok === 'Tidak terbatas' ? null : finalStok,
+          stok: parsedStok,
           is_active: isActive,
           is_limited_edition: false,
           status: isActive ? 'active' : 'inactive'
@@ -677,15 +742,8 @@
         const finalPrice = Math.round((p.harga_dasar || 0) * (1 - (p.diskon_persen || 0) / 100));
         const isSelected = p.id === sel.id;
 
-        // Tampilan kuota/stok: Untuk jasa adalah "Tidak terbatas", untuk promo terbatas (Gemini Pro) adalah slot
-        let stockCellHtml = '';
-        if (p.is_limited_edition) {
-          stockCellHtml = `<span style="font-weight:700;color:#b45309;background:#fef3c7;padding:3px 8px;border-radius:6px;font-size:12px;">${escapeStr(p.stok || 13)} Slot</span>`;
-        } else if (!p.stok || p.stok === 'Tidak terbatas' || p.stok === '-') {
-          stockCellHtml = `<span style="color:#0e8a5c;font-weight:600;font-size:12px;">Tidak terbatas</span>`;
-        } else {
-          stockCellHtml = `<span style="color:#6b7785;font-size:12px;">${escapeStr(p.stok)}</span>`;
-        }
+        // Tampilan kuota/stok: tampilkan "Tidak terbatas" jika kuota unlimited meskipun badge Limited Edition aktif
+        const stockCellHtml = renderStockCellHtml(p);
 
         return `
           <tr class="clickable-row ${isSelected ? 'selected-row' : ''}" data-select-product="${escapeStr(p.id)}">
@@ -714,7 +772,7 @@
       const mobileRowsHtml = catalogState.products.map(p => {
         const finalPrice = Math.round((p.harga_dasar || 0) * (1 - (p.diskon_persen || 0) / 100));
         const isSelected = p.id === sel.id;
-        const kuotaText = p.is_limited_edition ? `Slot: ${escapeStr(p.stok || 13)}` : 'Tidak terbatas';
+        const kuotaText = formatMobileKuotaText(p);
 
         return `
           <div class="cat-ln ${isSelected ? 'selected-row' : ''}" style="min-height:56px;cursor:pointer;padding:12px 10px;border-bottom:1px solid #f1f5f9;" data-select-product="${escapeStr(p.id)}">
@@ -731,9 +789,13 @@
         `;
       }).join('');
 
-      const specialProd = catalogState.products.find(p => p.is_limited_edition) || catalogState.products.find(p => p.slug === 'gemini-pro-18-bulan') || catalogState.products[0];
-      const rawTitle = specialProd?.nama || catalogState.bannerTitle || catalogState.promoJudul || 'Gemini Pro';
+      const activeLimitedProd = catalogState.products.find(p => p.is_limited_edition && p.is_active !== false);
+      const specialProd = activeLimitedProd || catalogState.products.find(p => p.slug === 'gemini-pro-18-bulan') || catalogState.products.find(p => p.is_limited_edition) || catalogState.products[0];
+      const rawTitle = specialProd?.nama || catalogState.bannerTitle || catalogState.promoJudul || 'Penawaran Spesial';
       const offerText = rawTitle.replace(/\s+\d+\s+Bulan$/i, '') || rawTitle;
+      const featuredNoticeHtml = activeLimitedProd
+        ? `<div style="background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;border-radius:10px;padding:9px 12px;font-size:12px;">Produk unggulan aktif di banner: <b>${escapeStr(activeLimitedProd.nama)}</b> (Limited Edition aktif).</div>`
+        : `<div style="background:#FEF3C7;border:1px solid #FCD34D;color:#92400E;border-radius:10px;padding:9px 12px;font-size:12px;">Belum ada layanan aktif dengan <b>Badge Limited Edition</b>. Aktifkan saklar <b>Badge Limited Edition</b> pada salah satu layanan aktif agar banner tampil di katalog.</div>`;
 
       const hasBannerUrl = Boolean(catalogState.bannerUrl);
       const hasMobileBannerUrl = Boolean(catalogState.bannerMobileUrl);
@@ -758,6 +820,7 @@
               <span></span>
             </label>
           </div>
+          ${featuredNoticeHtml}
 
           <!-- Fitur Hitung Mundur Promo Tetap Dipertahankan (Waktu Server) -->
           <div class="cat-cd-wrap" id="cat-admin-countdown" style="background:#fff;border:1px solid #f2d279;border-radius:12px;padding:14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px">
@@ -874,7 +937,7 @@
             </div>
 
             <label class="cat-label">Kuota / Stok Layanan
-              <input class="cat-input" type="text" id="cat-form-stok" value="${escapeStr(sel.stok === null || sel.stok === undefined ? 'Tidak terbatas' : sel.stok)}" placeholder="Tidak terbatas">
+              <input class="cat-input" type="text" id="cat-form-stok" value="${escapeStr(formatStockInputValue(sel.stok))}" placeholder="Tidak terbatas">
               <small style="color:#6b7785;font-size:11px;margin-top:2px;display:block;">Untuk penjualan jasa on-demand, isi <b>Tidak terbatas</b> (bisa ditulis teks tanpa nomor).</small>
             </label>
 
@@ -1097,22 +1160,38 @@
             return;
           }
         }
-        catalogState.penawaranSpesialAktif = specialToggle.checked;
-        broadcastCatalogChange();
+        const prevAktif = catalogState.penawaranSpesialAktif;
+        const nextAktif = specialToggle.checked;
+        catalogState.penawaranSpesialAktif = nextAktif;
+
         try {
           const headers = { 'Content-Type': 'application/json', ...(await getAuthHeaders()) };
-          await fetch(`${CATALOG_API}/api/admin/promo/penawaran-spesial`, {
+          const res = await fetch(`${CATALOG_API}/api/admin/promo/penawaran-spesial`, {
             method: 'PATCH',
             headers,
             body: JSON.stringify({
-              aktif: catalogState.penawaranSpesialAktif,
+              aktif: nextAktif,
               promo_deadline: catalogState.promoDeadline
             })
           });
-        } catch (_) {}
-        showCatalogToast(catalogState.penawaranSpesialAktif
-          ? 'Banner Penawaran Spesial diaktifkan!'
-          : 'Banner Penawaran Spesial disembunyikan.');
+          if (!res.ok) {
+            const errJson = await res.json().catch(() => ({}));
+            throw new Error(errJson?.error || `Server error (${res.status})`);
+          }
+          broadcastCatalogChange();
+          const hasActiveLimited = catalogState.products.some(p => p.is_limited_edition && p.is_active !== false);
+          if (nextAktif && !hasActiveLimited) {
+            showCatalogToast('Penawaran Spesial diaktifkan, tetapi aktifkan minimal 1 layanan Limited Edition agar tampil di katalog.');
+          } else {
+            showCatalogToast(nextAktif
+              ? 'Banner Penawaran Spesial diaktifkan!'
+              : 'Banner Penawaran Spesial disembunyikan.');
+          }
+        } catch (err) {
+          catalogState.penawaranSpesialAktif = prevAktif;
+          specialToggle.checked = prevAktif;
+          showCatalogToast(`Gagal mengubah Penawaran Spesial: ${err?.message || 'Coba lagi.'}`, true);
+        }
         renderAllViews();
       });
     }
@@ -1183,50 +1262,60 @@
         saveBannerBtn.textContent = 'Menyimpan...';
         try {
           const authHeaders = await getAuthHeaders();
+          const activeLimited = catalogState.products.find(p => p.is_limited_edition && p.is_active !== false);
+          const effectiveTitle = activeLimited?.nama || catalogState.bannerTitle || 'Gemini Pro 18 Bulan';
+          catalogState.bannerTitle = effectiveTitle;
+
           if (catalogState.pendingBannerFile) {
             const fd = new FormData();
             fd.append('file', catalogState.pendingBannerFile);
-            fd.append('judul', catalogState.bannerTitle);
+            fd.append('judul', effectiveTitle);
             const upRes = await fetch(`${CATALOG_API}/api/admin/promo/banner/upload`, {
               method: 'POST',
               headers: authHeaders,
               body: fd
-            }).catch(() => null);
-            if (upRes && upRes.ok) {
-              const upData = await upRes.json();
-              if (upData.url) catalogState.bannerUrl = upData.url;
-            }
+            });
+            const upData = await upRes.json().catch(() => ({}));
+            if (!upRes.ok) throw new Error(upData?.error || 'Upload banner desktop gagal.');
+            if (upData.url) catalogState.bannerUrl = upData.url;
             catalogState.pendingBannerFile = null;
           }
           if (catalogState.pendingBannerMobileFile) {
             const fdMobile = new FormData();
             fdMobile.append('file', catalogState.pendingBannerMobileFile);
-            fdMobile.append('judul', `${catalogState.bannerTitle} (Mobile)`);
+            fdMobile.append('judul', `${effectiveTitle} (Mobile)`);
             const upResM = await fetch(`${CATALOG_API}/api/admin/promo/banner/upload`, {
               method: 'POST',
               headers: authHeaders,
               body: fdMobile
-            }).catch(() => null);
-            if (upResM && upResM.ok) {
-              const upDataM = await upResM.json();
-              if (upDataM.url) catalogState.bannerMobileUrl = upDataM.url;
-            }
+            });
+            const upDataM = await upResM.json().catch(() => ({}));
+            if (!upResM.ok) throw new Error(upDataM?.error || 'Upload banner mobile gagal.');
+            if (upDataM.url) catalogState.bannerMobileUrl = upDataM.url;
             catalogState.pendingBannerMobileFile = null;
           }
-          await fetch(`${CATALOG_API}/api/admin/promo/penawaran-spesial`, {
+          const patchRes = await fetch(`${CATALOG_API}/api/admin/promo/penawaran-spesial`, {
             method: 'PATCH',
             headers: { 'Content-Type': 'application/json', ...authHeaders },
             body: JSON.stringify({
               aktif: catalogState.penawaranSpesialAktif,
               promo_deadline: catalogState.promoDeadline
             })
-          }).catch(() => null);
+          });
+          if (!patchRes.ok) {
+            const patchErr = await patchRes.json().catch(() => ({}));
+            throw new Error(patchErr?.error || 'Gagal menyimpan pengaturan Penawaran Spesial.');
+          }
 
           broadcastCatalogChange();
           renderAllViews();
-          showCatalogToast('Banner promo berhasil disimpan dan ditayangkan!');
-        } catch (_) {
-          showCatalogToast('Gagal menyimpan banner.', true);
+          if (catalogState.penawaranSpesialAktif && !activeLimited) {
+            showCatalogToast('Banner tersimpan, tetapi aktifkan minimal 1 layanan Limited Edition agar tampil di katalog.');
+          } else {
+            showCatalogToast('Banner promo berhasil disimpan dan ditayangkan!');
+          }
+        } catch (err) {
+          showCatalogToast(err?.message || 'Gagal menyimpan banner.', true);
         } finally {
           saveBannerBtn.disabled = false;
           saveBannerBtn.textContent = 'Simpan & tayangkan';
@@ -1243,6 +1332,12 @@
           'Gambar banner pratinjau akan dihapus.'
         );
         if (!confirmed) return;
+        try {
+          if (typeof window.getSupabase === 'function') {
+            const sb = await window.getSupabase();
+            await sb.from('promo_banners').update({ is_active: false }).eq('is_active', true);
+          }
+        } catch (_) {}
         catalogState.bannerUrl = '';
         catalogState.bannerMobileUrl = '';
         catalogState.pendingBannerFile = null;
@@ -1257,7 +1352,8 @@
     const previewBtn = mount.querySelector('#cat-btn-preview-catalog');
     if (previewBtn) {
       previewBtn.addEventListener('click', () => {
-        window.open(safeCatalogUrl(catalogState.catalogUrl), '_blank', 'noopener');
+        const base = safeCatalogUrl(catalogState.catalogUrl).replace(/\/+$/, '');
+        window.open(`${base}/prices`, '_blank', 'noopener');
       });
     }
 
@@ -1293,8 +1389,8 @@
           return;
         }
 
-        const isStockNumber = /^\d+$/.test(stokRaw);
-        const finalStok = isStockNumber ? parseInt(stokRaw, 10) : (stokRaw || 'Tidak terbatas');
+        const parsedStok = parseStockInput(stokRaw);
+        const dbNumericStok = typeof parsedStok === 'number' ? parsedStok : null;
 
         const updatedData = {
           nama,
@@ -1302,7 +1398,7 @@
           deskripsi,
           harga_dasar: harga,
           diskon_persen: diskon,
-          stok: finalStok === 'Tidak terbatas' ? null : finalStok,
+          stok: parsedStok,
           is_active: isActive,
           is_limited_edition: isLimited,
           status: isActive ? 'active' : 'inactive'
@@ -1314,25 +1410,47 @@
         try {
           if (typeof window.getSupabase === 'function') {
             const sb = await window.getSupabase();
-            await sb.from('services').update({
+            const { error: svcErr } = await sb.from('services').update({
               name: nama,
               description: deskripsi,
               price: harga,
               sale_percent: diskon,
               status: isActive ? 'active' : 'inactive',
               is_active: isActive,
-              stok: finalStok === 'Tidak terbatas' ? null : finalStok
+              stok: dbNumericStok,
+              sale_label: isLimited ? 'LIMITED EDITION' : null
             }).eq('id', sel.id);
+            if (svcErr) throw new Error(svcErr.message || 'Gagal menyimpan layanan.');
 
-            await sb.from('products').update({
-              nama,
-              deskripsi,
-              harga_dasar: harga,
-              diskon_persen: diskon,
-              stok: typeof finalStok === 'number' ? finalStok : 0,
-              is_active: isActive,
-              is_limited_edition: isLimited
-            }).eq('slug', sel.slug || slugify(nama));
+            try {
+              const slugVal = sel.slug || slugify(nama);
+              const prodUpdateQuery = sb.from('products').update({
+                nama,
+                deskripsi,
+                harga_dasar: harga,
+                diskon_persen: diskon,
+                stok: typeof dbNumericStok === 'number' ? dbNumericStok : 0,
+                is_active: isActive,
+                is_limited_edition: isLimited
+              }).eq('slug', slugVal);
+              const prodUpdateRes = typeof prodUpdateQuery?.select === 'function'
+                ? await prodUpdateQuery.select('id')
+                : await prodUpdateQuery;
+
+              if (isLimited && Array.isArray(prodUpdateRes?.data) && prodUpdateRes.data.length === 0) {
+                await sb.from('products').insert([{
+                  nama,
+                  slug: slugVal,
+                  kategori: kategori || 'Akademik',
+                  deskripsi,
+                  harga_dasar: harga,
+                  diskon_persen: diskon,
+                  stok: typeof dbNumericStok === 'number' ? dbNumericStok : 0,
+                  is_active: isActive,
+                  is_limited_edition: true
+                }]);
+              }
+            } catch (_) {}
 
             if (isLimited || sel.slug === 'gemini-pro-18-bulan' || sel.id === 21) {
               if (!isActive) {
@@ -1344,7 +1462,10 @@
               }
             }
           }
-        } catch (_) {}
+        } catch (err) {
+          showCatalogToast(`Gagal menyimpan perubahan: ${err?.message || 'Coba lagi.'}`, true);
+          return;
+        }
 
         // Sinkronkan ke state.services di app.js
         if (window.state?.services && Array.isArray(window.state.services)) {
@@ -1356,6 +1477,8 @@
             match.sale_percent = diskon;
             match.status = isActive ? 'active' : 'inactive';
             match.is_active = isActive;
+            match.stok = dbNumericStok;
+            match.sale_label = isLimited ? 'LIMITED EDITION' : null;
           }
         }
 
@@ -1369,30 +1492,56 @@
     const deleteProdBtn = mount.querySelector('#cat-btn-delete-product');
     if (deleteProdBtn) {
       deleteProdBtn.addEventListener('click', async () => {
+        if (getCurrentRole() !== 'admin') return;
         const sel = getSelectedProduct();
+        if (!sel) return;
         const confirmed = await askConfirm(
           'Hapus Layanan?',
           `Apakah Anda yakin ingin menghapus "${sel.nama}" dari database?`
         );
         if (!confirmed) return;
 
-        catalogState.products = catalogState.products.filter(p => p.id !== sel.id);
-        catalogState.selectedProductId = catalogState.products[0]?.id || 1;
+        deleteProdBtn.disabled = true;
+        const prevLabel = deleteProdBtn.textContent;
+        deleteProdBtn.textContent = 'Menghapus...';
 
         try {
           if (typeof window.getSupabase === 'function') {
             const sb = await window.getSupabase();
-            await sb.from('services').delete().eq('id', sel.id);
+            const delRes = await sb.from('services').delete().eq('id', sel.id);
+            if (delRes && delRes.error) {
+              const code = String(delRes.error.code || '');
+              const msg = String(delRes.error.message || '');
+              if (code === '23503' || /foreign key|violates/i.test(msg)) {
+                throw new Error(`Layanan "${sel.nama}" sudah punya riwayat pesanan sehingga tidak bisa dihapus permanen. Matikan saklar Aktif untuk menyembunyikannya.`);
+              }
+              throw new Error(msg || 'Gagal menghapus layanan dari database.');
+            }
+            if (sel.slug) {
+              try {
+                await sb.from('products').delete().eq('slug', sel.slug);
+              } catch (_) {}
+            }
           }
-        } catch (_) {}
 
-        if (window.state?.services && Array.isArray(window.state.services)) {
-          window.state.services = window.state.services.filter(s => s.id !== sel.id && String(s.id) !== String(sel.id));
+          catalogState.products = catalogState.products.filter(p => p.id !== sel.id);
+          catalogState.selectedProductId = catalogState.products[0]?.id ?? null;
+
+          if (window.state?.services && Array.isArray(window.state.services)) {
+            window.state.services = window.state.services.filter(s => s.id !== sel.id && String(s.id) !== String(sel.id));
+          }
+
+          broadcastCatalogChange();
+          showCatalogToast(`Layanan "${sel.nama}" telah dihapus.`);
+          renderAllViews({ force: true });
+        } catch (err) {
+          showCatalogToast(err?.message || 'Gagal menghapus layanan.', true);
+        } finally {
+          if (deleteProdBtn) {
+            deleteProdBtn.disabled = false;
+            deleteProdBtn.textContent = prevLabel;
+          }
         }
-
-        broadcastCatalogChange();
-        showCatalogToast(`Layanan "${sel.nama}" telah dihapus.`);
-        renderAllViews({ force: true });
       });
     }
   }
