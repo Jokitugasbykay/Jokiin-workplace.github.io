@@ -660,81 +660,35 @@ function switchTab(tabName, forcedDirection = null) {
   activePageTransition?.();
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const previous = document.getElementById('view-' + state.activeTab);
-  const content = document.getElementById('main-content');
-  if (reduced || state.activeTab === tabName || !previous?.animate) return performSwitchTab(tabName, forcedDirection);
-  const isDesktop = (window.innerWidth || 0) >= 1024;
-  if (isDesktop) {
-    if (restoringActivity) {
-      return performSwitchTab(tabName, null);
-    }
-    let cancelled = false;
-    const exit = previous.animate(
-      [{ opacity: 1, transform: 'translate3d(0, 0, 0)' }, { opacity: 0, transform: 'translate3d(0, -4px, 0)' }],
-      { duration: 120, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
-    );
-    const cleanup = () => {
-      cancelled = true;
-      exit.cancel();
-      if (activePageTransition === cleanup) activePageTransition = null;
-    };
-    activePageTransition = cleanup;
-    exit.finished.then(() => {
-      if (cancelled) return;
-      exit.cancel();
-      if (activePageTransition === cleanup) activePageTransition = null;
-      performSwitchTab(tabName, null);
-    }, () => {});
-    return;
+  if (reduced || restoringActivity || state.activeTab === tabName || !previous?.animate) {
+    return performSwitchTab(tabName);
   }
-  const direction = forcedDirection || (BOTTOM_TABS.indexOf(tabName) >= BOTTOM_TABS.indexOf(state.activeTab) ? 'right' : 'left');
-  const sign = direction === 'left' ? -1 : 1;
-  const outgoing = previous.cloneNode(true);
-  outgoing.removeAttribute('id');
-  outgoing.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
-  outgoing.setAttribute('aria-hidden', 'true');
-  outgoing.inert = true;
-  outgoing.className = 'page-outgoing';
-  content.classList.add('page-transitioning');
-  outgoing.style.left = previous.offsetLeft + 'px';
-  outgoing.style.top = previous.offsetTop + 'px';
-  outgoing.style.width = previous.offsetWidth + 'px';
-  performSwitchTab(tabName, direction);
-  const incoming = document.getElementById('view-' + tabName);
-  content.append(outgoing);
-  const exit = outgoing.animate(
-    [{ transform: 'translateX(0)' }, { transform: 'translateX(' + (-sign * 100) + '%)' }],
-    { duration: 420, easing: 'cubic-bezier(.22, .8, .25, 1)', fill: 'both' }
-  );
-  const enter = incoming.animate(
-    [{ transform: 'translateX(' + (sign * 100) + '%)' }, { transform: 'translateX(0)' }],
-    { duration: 420, easing: 'cubic-bezier(.22, .8, .25, 1)', fill: 'both' }
+  let cancelled = false;
+  const exit = previous.animate(
+    [{ opacity: 1, transform: 'translate3d(0, 0, 0)' }, { opacity: 0, transform: 'translate3d(0, -4px, 0)' }],
+    { duration: 115, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
   );
   const cleanup = () => {
-    incoming.classList.remove('slide-right', 'slide-left', 'fade-in');
-    exit.cancel(); enter.cancel(); outgoing.remove();
-    content.classList.remove('page-transitioning');
+    cancelled = true;
+    exit.cancel();
     if (activePageTransition === cleanup) activePageTransition = null;
   };
   activePageTransition = cleanup;
-  enter.finished.then(cleanup, () => {});
+  exit.finished.then(() => {
+    if (cancelled) return;
+    exit.cancel();
+    if (activePageTransition === cleanup) activePageTransition = null;
+    performSwitchTab(tabName);
+  }, () => {});
 }
 
-function performSwitchTab(tabName, forcedDirection = null) {
+function performSwitchTab(tabName) {
   if (tabName === 'operational') tabName = 'keuangan';
   if (tabName === 'violations' && !isFounder(state.admin)) return;
   const isSupervisorOrFounder = isOrderSupervisor(state.admin) || isFounder(state.admin);
   if (['withdrawals', 'performance', 'keuangan', 'users'].includes(tabName) && !isSupervisorOrFounder) return;
   rememberActivity();
   const prevTab = state.activeTab;
-  let direction = forcedDirection;
-
-  if (!direction && prevTab !== tabName) {
-    const prevIdx = BOTTOM_TABS.indexOf(prevTab);
-    const nextIdx = BOTTOM_TABS.indexOf(tabName);
-    if (prevIdx !== -1 && nextIdx !== -1) {
-      direction = nextIdx > prevIdx ? 'right' : 'left';
-    }
-  }
 
   state.activeTab = tabName;
   if (!activityHistoryReady || prevTab !== tabName) saveActivity();
@@ -775,7 +729,7 @@ function performSwitchTab(tabName, forcedDirection = null) {
     else btn.removeAttribute('aria-current');
   });
 
-  // Show/Hide Tab Views with slide/fade animation
+  // Show/Hide Tab Views with clean single-layer fade-in animation
   document.querySelectorAll('.tab-view').forEach(view => {
     view.style.display = 'none';
     view.classList.remove('slide-right', 'slide-left', 'fade-in');
@@ -785,11 +739,7 @@ function performSwitchTab(tabName, forcedDirection = null) {
   if (activeView) {
     activeView.style.display = 'block';
     void activeView.offsetWidth;
-    if (direction) {
-      activeView.classList.add(direction === 'left' ? 'slide-left' : 'slide-right');
-    } else {
-      activeView.classList.add('fade-in');
-    }
+    activeView.classList.add('fade-in');
   }
 
   // Toggle Search Section visibility
@@ -801,8 +751,8 @@ function performSwitchTab(tabName, forcedDirection = null) {
     searchInput.placeholder = `Cari ${tabName}...`;
   }
 
-  // Scroll to top cleanly without fighting desktop tab float-in
-  window.scrollTo?.({ top: 0, behavior: (window.innerWidth || 0) >= 1024 ? 'auto' : 'smooth' });
+  // Scroll to top cleanly without fighting tab float-in on mobile or desktop
+  window.scrollTo?.({ top: 0, behavior: 'auto' });
 
   renderActiveTab();
 }

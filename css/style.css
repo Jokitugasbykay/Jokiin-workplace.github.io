@@ -32,6 +32,7 @@
   --safe-left: env(safe-area-inset-left, 0px);
   --safe-right: env(safe-area-inset-right, 0px);
   --app-bar-height: 58px;
+  --pc-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 * {
@@ -591,33 +592,33 @@ select:is(.form-input, .form-select):is([aria-invalid='true'], :user-invalid) { 
   color: var(--ink-muted);
 }
 
-/* Tab Swipe & Slide Animations */
+/* Tab & Subview Editorial Motion (Unified Mobile, Tablet & Desktop) */
 @keyframes tabSlideFromRight {
   from {
     opacity: 0;
-    transform: translate3d(24px, 0, 0) scale(0.988);
+    transform: translate3d(0, 12px, 0);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes tabSlideFromLeft {
   from {
     opacity: 0;
-    transform: translate3d(-24px, 0, 0) scale(0.988);
+    transform: translate3d(0, 12px, 0);
   }
   to {
     opacity: 1;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes tabFadeIn {
   from {
     opacity: 0;
-    transform: translate3d(0, 8px, 0);
+    transform: translate3d(0, 12px, 0);
   }
   to {
     opacity: 1;
@@ -629,16 +630,87 @@ select:is(.form-input, .form-select):is([aria-invalid='true'], :user-invalid) { 
   will-change: transform, opacity;
 }
 
-.tab-view.slide-right {
-  animation: tabSlideFromRight 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-}
-
+.tab-view.fade-in,
+.tab-view.slide-right,
 .tab-view.slide-left {
-  animation: tabSlideFromLeft 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: pcTabEnter 0.28s var(--pc-ease) both;
 }
 
-.tab-view.fade-in {
-  animation: tabFadeIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+.tab-view.fade-in .admin-balance-card,
+.tab-view.slide-right .admin-balance-card,
+.tab-view.slide-left .admin-balance-card {
+  animation: pcStaggerIn 0.32s var(--pc-ease) 0.03s both;
+}
+
+.tab-view.fade-in .stat-card:nth-child(1),
+.tab-view.slide-right .stat-card:nth-child(1),
+.tab-view.slide-left .stat-card:nth-child(1),
+.tab-view.fade-in .ac-12__card:nth-child(1),
+.tab-view.fade-in #services-list-container > :nth-child(1),
+.tab-view.fade-in #reviews-list-container > :nth-child(1),
+.tab-view.fade-in #users-list-container > :nth-child(1),
+.tab-view.fade-in #withdrawals-list > :nth-child(1) {
+  animation: pcStaggerIn 0.32s var(--pc-ease) 0.04s both;
+}
+
+.tab-view.fade-in .stat-card:nth-child(2),
+.tab-view.slide-right .stat-card:nth-child(2),
+.tab-view.slide-left .stat-card:nth-child(2),
+.tab-view.fade-in .ac-12__card:nth-child(2),
+.tab-view.fade-in #services-list-container > :nth-child(2),
+.tab-view.fade-in #reviews-list-container > :nth-child(2),
+.tab-view.fade-in #users-list-container > :nth-child(2),
+.tab-view.fade-in #withdrawals-list > :nth-child(2) {
+  animation: pcStaggerIn 0.32s var(--pc-ease) 0.08s both;
+}
+
+.tab-view.fade-in .stat-card:nth-child(3),
+.tab-view.slide-right .stat-card:nth-child(3),
+.tab-view.slide-left .stat-card:nth-child(3),
+.tab-view.fade-in .ac-12__card:nth-child(3),
+.tab-view.fade-in #services-list-container > :nth-child(3),
+.tab-view.fade-in #reviews-list-container > :nth-child(3),
+.tab-view.fade-in #users-list-container > :nth-child(3),
+.tab-view.fade-in #withdrawals-list > :nth-child(3) {
+  animation: pcStaggerIn 0.32s var(--pc-ease) 0.12s both;
+}
+
+.tab-view.fade-in .stat-card:nth-child(4),
+.tab-view.slide-right .stat-card:nth-child(4),
+.tab-view.slide-left .stat-card:nth-child(4),
+.tab-view.fade-in .ac-12__card:nth-child(4),
+.tab-view.fade-in #services-list-container > :nth-child(4),
+.tab-view.fade-in #reviews-list-container > :nth-child(4),
+.tab-view.fade-in #users-list-container > :nth-child(4),
+.tab-view.fade-in #withdrawals-list > :nth-child(4) {
+  animation: pcStaggerIn 0.32s var(--pc-ease) 0.16s both;
+}
+
+.tab-view.fade-in .home-orders-panel,
+.tab-view.slide-right .home-orders-panel,
+.tab-view.slide-left .home-orders-panel,
+.tab-view.fade-in #home-site-orders-section,
+.tab-view.slide-right #home-site-orders-section,
+.tab-view.slide-left #home-site-orders-section {
+  animation: pcStaggerIn 0.34s var(--pc-ease) 0.14s both;
+}
+
+.tab-view.fade-in .order-responsive-card:nth-child(1),
+.tab-view.slide-right .order-responsive-card:nth-child(1),
+.tab-view.slide-left .order-responsive-card:nth-child(1) {
+  animation: pcStaggerIn 0.32s var(--pc-ease) 0.03s both;
+}
+
+.tab-view.fade-in .order-responsive-card:nth-child(2),
+.tab-view.slide-right .order-responsive-card:nth-child(2),
+.tab-view.slide-left .order-responsive-card:nth-child(2) {
+  animation: pcStaggerIn 0.32s var(--pc-ease) 0.07s both;
+}
+
+.tab-view.fade-in .order-responsive-card:nth-child(3),
+.tab-view.slide-right .order-responsive-card:nth-child(3),
+.tab-view.slide-left .order-responsive-card:nth-child(3) {
+  animation: pcStaggerIn 0.32s var(--pc-ease) 0.11s both;
 }
 
 /* Product Subview Transitions (Promo, Diskon, Ubah Harga) */
@@ -649,7 +721,7 @@ select:is(.form-input, .form-select):is([aria-invalid='true'], :user-invalid) { 
 @keyframes subviewPushEnter {
   from {
     opacity: 0;
-    transform: translate3d(36px, 0, 0);
+    transform: translate3d(0, 12px, 0);
   }
   to {
     opacity: 1;
@@ -664,14 +736,14 @@ select:is(.form-input, .form-select):is([aria-invalid='true'], :user-invalid) { 
   }
   to {
     opacity: 0;
-    transform: translate3d(-24px, 0, 0);
+    transform: translate3d(0, -4px, 0);
   }
 }
 
 @keyframes subviewPopEnter {
   from {
     opacity: 0;
-    transform: translate3d(-24px, 0, 0);
+    transform: translate3d(0, 12px, 0);
   }
   to {
     opacity: 1;
@@ -686,24 +758,24 @@ select:is(.form-input, .form-select):is([aria-invalid='true'], :user-invalid) { 
   }
   to {
     opacity: 0;
-    transform: translate3d(36px, 0, 0);
+    transform: translate3d(0, -4px, 0);
   }
 }
 
 .subview-push-enter {
-  animation: subviewPushEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: pcTabEnter 0.28s var(--pc-ease) both;
 }
 
 .subview-push-exit {
-  animation: subviewPushExit 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: subviewPushExit 0.16s var(--pc-ease) forwards;
 }
 
 .subview-pop-enter {
-  animation: subviewPopEnter 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: pcTabEnter 0.28s var(--pc-ease) both;
 }
 
 .subview-pop-exit {
-  animation: subviewPopExit 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: subviewPopExit 0.16s var(--pc-ease) forwards;
 }
 
 #btn-goto-promos, #btn-goto-discounts, #btn-goto-prices {
@@ -1309,7 +1381,7 @@ select:is(.form-input, .form-select):is([aria-invalid='true'], :user-invalid) { 
   z-index: 1100;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.3s ease, visibility 0.3s ease;
+  transition: opacity 0.24s var(--pc-ease), visibility 0.24s ease;
 }
 
 .drawer-overlay.open {
@@ -1328,7 +1400,7 @@ select:is(.form-input, .form-select):is([aria-invalid='true'], :user-invalid) { 
   z-index: 1200;
   transform: translateX(-100%);
   visibility: hidden;
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.28s var(--pc-ease), visibility 0.28s ease;
   display: flex;
   flex-direction: column;
   padding-top: var(--safe-top);
@@ -1446,7 +1518,7 @@ select:is(.form-input, .form-select):is([aria-invalid='true'], :user-invalid) { 
   justify-content: center;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.16s ease, visibility 0.16s ease;
+  transition: opacity 0.24s var(--pc-ease), visibility 0.24s ease;
 }
 
 .modal-overlay.open {
@@ -1464,7 +1536,7 @@ select:is(.form-input, .form-select):is([aria-invalid='true'], :user-invalid) { 
   padding: 24px 20px calc(24px + var(--safe-bottom));
   overflow-y: auto;
   transform: translateY(100%);
-  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.3s var(--pc-ease), opacity 0.24s ease;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -2576,7 +2648,7 @@ p { text-wrap: pretty; }
 .page-transitioning > .tab-view { animation: none !important; }
 .page-outgoing { position: absolute; inset: 0 0 auto; pointer-events: none; animation: none !important; background: var(--bg-primary); }
 @media print { .page-outgoing { display: none !important; } }
-.nav-active-pill { transition: transform 420ms cubic-bezier(.22,.8,.25,1), opacity 180ms ease; background: var(--accent-emerald-bg); border: 1px solid #CFE3D6; box-shadow: none; }
+.nav-active-pill { transition: transform 280ms var(--pc-ease), opacity 180ms ease; background: var(--accent-emerald-bg); border: 1px solid #CFE3D6; box-shadow: none; }
 .nav-tab-btn:active { transform: scale(.97); }
 .nav-tab-btn.active .nav-tab-icon { transform: none; filter: none; stroke-width: 2px; }
 .nav-tab-icon, .nav-tab-btn { transition: color 180ms ease, transform 180ms ease; }
@@ -7491,8 +7563,17 @@ body:has(#modal-order-detail.open) {
   .tab-view.fade-in,
   .tab-view.slide-right,
   .tab-view.slide-left,
+  .product-subview.subview-push-enter,
+  .product-subview.subview-push-exit,
+  .product-subview.subview-pop-enter,
+  .product-subview.subview-pop-exit,
   .tab-view .admin-balance-card,
   .tab-view .stat-card,
+  .tab-view .ac-12__card,
+  .tab-view #services-list-container > *,
+  .tab-view #reviews-list-container > *,
+  .tab-view #users-list-container > *,
+  .tab-view #withdrawals-list > *,
   .tab-view .home-orders-panel,
   .tab-view #home-site-orders-section,
   .tab-view .order-responsive-card {
@@ -7503,9 +7584,14 @@ body:has(#modal-order-detail.open) {
   .btn-outline,
   .btn-google,
   .mode-btn,
+  .drawer-overlay,
+  .drawer-panel,
   .drawer-item,
   .drawer-item::before,
   .drawer-item-icon,
+  .nav-active-pill,
+  .nav-tab-btn,
+  .nav-tab-icon,
   .header-avatar-btn,
   .admin-balance-card,
   .stat-card,
