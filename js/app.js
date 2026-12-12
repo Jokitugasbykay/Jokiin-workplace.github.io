@@ -229,8 +229,8 @@ async function checkInitialSession() {
       state.admin = { ...profile, avatar_url: session.user.user_metadata?.avatar_url || session.user.user_metadata?.picture || profile.avatar_url };
       await recordLogin(supabase);
       showAppShell();
-      await loadData();
-      startLiveUpdates();
+      const loadPromise = Promise.resolve(loadData()).then(() => startLiveUpdates());
+      await Promise.race([loadPromise, new Promise(resolve => setTimeout(resolve, 750))]);
       return;
     }
     await supabase.auth.signOut({ scope: 'local' });

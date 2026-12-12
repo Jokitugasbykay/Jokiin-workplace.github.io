@@ -8,7 +8,7 @@
   'use strict';
 
   const FPS = 60;
-  const RING_RADIUS = 44;
+  const RING_RADIUS = 50;
   const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
   const CHECK_CIRCUMFERENCE = 2 * Math.PI * 24;
   const TICK_LENGTH = 34;
@@ -140,19 +140,27 @@
 
   function renderIntroFrame(frame, els) {
     const emblemP = spring({ frame, fps: FPS, config: SPRING_CONFIGS.medallion });
-    const ringP = interpolate(frame, [0, 34], [0, 1], { easing: Easing.outCubic });
-    const wordmarkP = spring({ frame, delay: 10, fps: FPS, config: SPRING_CONFIGS.wordmark });
-    const subP = spring({ frame, delay: 16, fps: FPS, config: SPRING_CONFIGS.subtitle });
-    const barP = spring({ frame, delay: 8, fps: FPS, config: SPRING_CONFIGS.bar });
+    const ringP = interpolate(frame, [0, 32], [0, 1], { easing: Easing.outCubic });
+    const wordmarkP = spring({ frame, delay: 8, fps: FPS, config: SPRING_CONFIGS.wordmark });
+    const subP = spring({ frame, delay: 14, fps: FPS, config: SPRING_CONFIGS.subtitle });
+
+    // Continuous alive motion after initial settle so refresh never looks frozen
+    const orbitDeg = (frame / FPS) * 72;
+    const shuttlePhase = ((frame - 10) / 72) % 1;
+    const shuttleT = frame < 10 ? 0 : Easing.inOutCubic(shuttlePhase < 0 ? 0 : shuttlePhase);
 
     if (els.emblem) {
       const sc = interpolate(emblemP, [0, 1], [0.72, 1], { extrapolateLeft: 'extend', extrapolateRight: 'extend' });
-      els.emblem.style.transform = `translate3d(0, 0, 0) scale(${sc.toFixed(4)})`;
+      const breathe = frame > 44 ? 1 + 0.015 * Math.sin(((frame - 44) / FPS) * Math.PI * 1.1) : 1;
+      els.emblem.style.transform = `translate3d(0, 0, 0) scale(${(sc * breathe).toFixed(4)})`;
       els.emblem.style.opacity = interpolate(emblemP, [0, 0.55], [0, 1]).toFixed(3);
     }
     if (els.ring) {
-      els.ring.style.strokeDasharray = `${RING_CIRCUMFERENCE.toFixed(2)}`;
-      els.ring.style.strokeDashoffset = (RING_CIRCUMFERENCE * (1 - ringP)).toFixed(2);
+      const arcLen = interpolate(ringP, [0, 1], [12, RING_CIRCUMFERENCE * 0.58]);
+      els.ring.style.strokeDasharray = `${arcLen.toFixed(2)} ${RING_CIRCUMFERENCE.toFixed(2)}`;
+      els.ring.style.strokeDashoffset = '0';
+      els.ring.style.transform = `rotate(${(orbitDeg - 90).toFixed(2)}deg)`;
+      els.ring.style.transformOrigin = '56px 56px';
     }
     if (els.title) {
       const y = interpolate(wordmarkP, [0, 1], [22, 0], { extrapolateLeft: 'extend', extrapolateRight: 'extend' });
@@ -165,8 +173,8 @@
       els.sub.style.opacity = interpolate(subP, [0, 0.75], [0, 1]).toFixed(3);
     }
     if (els.bar) {
-      const sx = Math.max(0.06, Math.min(1, interpolate(barP, [0, 1], [0.06, 0.88])));
-      els.bar.style.transform = `scaleX(${sx.toFixed(4)})`;
+      const tx = interpolate(shuttleT, [0, 1], [-55, 115]);
+      els.bar.style.transform = `translate3d(${tx.toFixed(2)}%, 0, 0) scaleX(0.45)`;
     }
   }
 
@@ -185,7 +193,7 @@
 
     if (cancelIntro) cancelIntro();
     cancelIntro = playTimeline({
-      durationFrames: 50,
+      durationFrames: 720,
       fps: FPS,
       onFrame: (f) => renderIntroFrame(f, els),
     });
@@ -199,6 +207,10 @@
       if (onComplete) onComplete();
       return;
     }
+    if (cancelIntro) {
+      cancelIntro();
+      cancelIntro = null;
+    }
     if (prefersReducedMotion()) {
       splash.classList.add('hidden');
       splash.style.display = 'none';
@@ -207,7 +219,7 @@
     }
     if (cancelSplashOutro) cancelSplashOutro();
 
-    if (bar) bar.style.transform = 'scaleX(1)';
+    if (bar) bar.style.transform = 'translate3d(0, 0, 0) scaleX(1)';
 
     const loginView = document.getElementById('login-view');
     const appShell = document.getElementById('app-shell');

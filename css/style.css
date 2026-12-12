@@ -101,8 +101,8 @@ input, textarea, select, button {
 
 .remotion-emblem-wrap {
   position: relative;
-  width: 96px;
-  height: 96px;
+  width: 112px;
+  height: 112px;
   display: grid;
   place-items: center;
   will-change: transform, opacity;
@@ -111,7 +111,8 @@ input, textarea, select, button {
 .remotion-ring-svg {
   position: absolute;
   inset: 0;
-  transform: rotate(-90deg);
+  width: 112px;
+  height: 112px;
 }
 
 .remotion-ring-track {
@@ -123,25 +124,25 @@ input, textarea, select, button {
 .remotion-ring-progress {
   fill: none;
   stroke: #146C43;
-  stroke-width: 2.6;
+  stroke-width: 2.8;
   stroke-linecap: round;
-  stroke-dasharray: 276.46;
-  stroke-dashoffset: 276.46;
+  stroke-dasharray: 182 314.16;
+  stroke-dashoffset: 0;
 }
 
 .remotion-medallion {
-  width: 72px;
-  height: 72px;
-  border-radius: 22px;
+  width: 80px;
+  height: 80px;
+  border-radius: 24px;
   background: #141F1A;
   display: grid;
   place-items: center;
-  box-shadow: 0 10px 24px -10px rgba(20, 31, 26, 0.28);
+  box-shadow: 0 12px 28px -10px rgba(20, 31, 26, 0.28);
 }
 
 .remotion-medallion .splash-new-logo {
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   object-fit: contain;
   display: block;
 }
@@ -152,11 +153,11 @@ input, textarea, select, button {
 }
 
 .remotion-brand-title {
-  margin-top: 16px;
+  margin-top: 18px;
   font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
-  font-size: 15px;
-  font-weight: 700;
-  letter-spacing: 0.28em;
+  font-size: clamp(18px, 2vw, 22px);
+  font-weight: 800;
+  letter-spacing: 0.3em;
   color: #141F1A;
   will-change: transform, opacity;
 }
@@ -164,7 +165,7 @@ input, textarea, select, button {
 .remotion-brand-sub {
   margin-top: 4px;
   font-family: 'Fraunces', Georgia, serif;
-  font-size: 15px;
+  font-size: clamp(14.5px, 1.4vw, 16.5px);
   font-weight: 500;
   color: #5C6961;
   letter-spacing: -0.01em;
@@ -172,9 +173,9 @@ input, textarea, select, button {
 }
 
 .remotion-bar-track {
-  margin-top: 18px;
-  width: 128px;
-  height: 2.5px;
+  margin-top: 20px;
+  width: 160px;
+  height: 3px;
   border-radius: 999px;
   background: #E6E4DD;
   overflow: hidden;

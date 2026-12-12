@@ -10,7 +10,7 @@ import {
 } from 'remotion';
 import { INTRO_TIMELINE, SPRING_CONFIGS, WORKPLACE_COLORS } from './motionSpec';
 
-const RING_RADIUS = 44;
+const RING_RADIUS = 50;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
 
 export const WorkplaceIntro: React.FC<{ logoSrc?: string }> = ({
@@ -86,8 +86,8 @@ export const WorkplaceIntro: React.FC<{ logoSrc?: string }> = ({
           <div
             style={{
               position: 'relative',
-              width: 96,
-              height: 96,
+              width: 112,
+              height: 112,
               display: 'grid',
               placeItems: 'center',
               transform: `scale(${interpolate(emblemProgress, [0, 1], [0.72, 1])})`,
@@ -96,40 +96,40 @@ export const WorkplaceIntro: React.FC<{ logoSrc?: string }> = ({
               }),
             }}
           >
-            <svg width={96} height={96} viewBox="0 0 96 96" style={{ position: 'absolute', inset: 0 }}>
+            <svg width={112} height={112} viewBox="0 0 112 112" style={{ position: 'absolute', inset: 0 }}>
               <circle
-                cx={48}
-                cy={48}
+                cx={56}
+                cy={56}
                 r={RING_RADIUS}
                 fill="none"
                 stroke={WORKPLACE_COLORS.ringTrack}
                 strokeWidth={2.2}
               />
               <circle
-                cx={48}
-                cy={48}
+                cx={56}
+                cy={56}
                 r={RING_RADIUS}
                 fill="none"
                 stroke={WORKPLACE_COLORS.emerald}
-                strokeWidth={2.6}
+                strokeWidth={2.8}
                 strokeLinecap="round"
                 strokeDasharray={RING_CIRCUMFERENCE}
                 strokeDashoffset={RING_CIRCUMFERENCE * (1 - ringProgress)}
-                transform="rotate(-90 48 48)"
+                transform="rotate(-90 56 56)"
               />
             </svg>
             <div
               style={{
-                width: 72,
-                height: 72,
-                borderRadius: 22,
+                width: 80,
+                height: 80,
+                borderRadius: 24,
                 backgroundColor: WORKPLACE_COLORS.medallionBg,
                 display: 'grid',
                 placeItems: 'center',
-                boxShadow: '0 10px 24px -10px rgba(20, 31, 26, 0.28)',
+                boxShadow: '0 12px 28px -10px rgba(20, 31, 26, 0.28)',
               }}
             >
-              <img src={logoSrc} alt="JOKI.IN" style={{ width: 40, height: 40, objectFit: 'contain' }} />
+              <img src={logoSrc} alt="JOKI.IN" style={{ width: 44, height: 44, objectFit: 'contain' }} />
             </div>
           </div>
         </Sequence>

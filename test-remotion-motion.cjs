@@ -173,9 +173,9 @@ assert.ok(clamped >= 0 && clamped <= 1, 'overshootClamping must bound output to 
 assert.equal(rm.interpolate(50, [0, 100], [0, 200]), 100);
 assert.equal(rm.interpolate(-20, [0, 100], [10, 50]), 10);
 
-flushFrames();
-assert.ok(byId.get('remotion-ring-progress').style.strokeDashoffset !== undefined);
-assert.ok(String(byId.get('remotion-splash-bar').style.transform).startsWith('scaleX('));
+flushFrames(16.67, 45);
+assert.ok(byId.get('remotion-ring-progress').style.strokeDasharray !== undefined);
+assert.ok(String(byId.get('remotion-splash-bar').style.transform).includes('scaleX('));
 
 let outroDone = false;
 rm.playSplashOutro(() => { outroDone = true; });
