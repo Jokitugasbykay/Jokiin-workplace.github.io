@@ -3,9 +3,9 @@
 // ========================================================
 // Supabase Client & Permissions
 // ========================================================
-const SUPABASE_URL = 'https://jokiin.my.id/api/supabase';
+const SUPABASE_URL = 'https://xdbnwjvxqtpkoaigedsk.supabase.co';
 const WORKPLACE_REDIRECT_URL = 'https://jokitugasbykay.github.io/Jokiin-workplace.github.io/';
-const SUPABASE_PUBLISHABLE_KEY = 'public-proxy';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_WuihnHZo0ZJbVGCMe1sWJg_QVdRKw4z';
 
 let supabaseClient = null;
 
@@ -1030,15 +1030,26 @@ function renderOrderTypeBadge(order) {
   const code = String(order?.order_code || '');
   const isSpesial = code.startsWith('SPCL') || order?.tipe === 'SPESIAL';
   if (isSpesial) {
-    return '<span class="odc-type-badge spesial" style="margin-left:6px;vertical-align:middle;">SPESIAL</span>';
+    return '<span class="odc-type-badge spesial">SPESIAL</span>';
   }
-  return '<span class="odc-type-badge" style="margin-left:6px;vertical-align:middle;">REGULER</span>';
+  return '<span class="odc-type-badge">REGULER</span>';
 }
 
 function checkoutPaymentBadge(order) {
   const status = String(order.payment_status || 'PENDING').toUpperCase();
   const style = status === 'PAID' ? 'completed' : ['CANCELED', 'CANCELLED'].includes(status) ? 'cancelled' : 'pending';
   return `<span class="status-badge ${style}">${escapeHtml(status)}</span>`;
+}
+
+function checkoutPaymentPillInfo(order) {
+  const status = String(order?.payment_status || 'PENDING').toUpperCase();
+  if (status === 'PAID') {
+    return { label: 'Sudah dibayar', pillClass: 'status-completed', dotClass: 'dot-completed' };
+  }
+  if (status === 'CANCELED' || status === 'CANCELLED') {
+    return { label: 'Dibatalkan', pillClass: 'status-cancelled', dotClass: 'dot-cancelled' };
+  }
+  return { label: 'Menunggu pembayaran', pillClass: 'status-pending', dotClass: 'dot-pending' };
 }
 
 function renderHome() {
@@ -1096,18 +1107,7 @@ function renderHome() {
     siteSec.style.display = 'block';
     siteList.innerHTML = '';
     homeCheckouts.slice(0, 3).forEach(po => {
-      const entry = document.createElement('div');
-      entry.className = 'entry-card';
-      entry.innerHTML = `
-        <div style="display: flex; justify-content: space-between; align-items: center;">
-          <span style="font-weight: 700;">${escapeHtml(po.order_code)}${renderOrderTypeBadge(po)}</span>
-          ${checkoutPaymentBadge(po)}
-        </div>
-        <div style="font-size: 13px; color: var(--ink-secondary);">${escapeHtml(po.customer?.name || 'Pelanggan')} • ${escapeHtml(po.customer?.email || '-')}</div>
-        <div style="font-size: 15px; font-weight: 800;">${formatRupiah(po.total_price)}</div>
-        ${checkoutDetailButton(po)}
-      `;
-      siteList.appendChild(entry);
+      siteList.appendChild(createCheckoutCard(po));
     });
   } else {
     siteSec.style.display = 'block';
@@ -1254,17 +1254,7 @@ function renderOrders() {
     container.innerHTML = '<div class="entry-card" style="text-align: center; color: var(--ink-secondary);">Tidak ada pesanan ditemukan.</div>';
   } else {
     pageItems.forEach(ord => {
-      let card;
-      if (ord.checkoutOnly) {
-        card = document.createElement('div');
-        card.className = 'entry-card';
-        card.innerHTML = `<div><strong>${escapeHtml(ord.order_code || String(ord.id))}</strong> ${renderOrderTypeBadge(ord)}</div>
-          <div>${escapeHtml(getCustomerName(ord))}</div>
-          <div>${formatRupiah(ord.total_price)} · <strong>Menunggu pembayaran</strong></div>
-          ${checkoutDetailButton(ord)}`;
-      } else {
-        card = createOrderCard(ord);
-      }
+      const card = ord.checkoutOnly ? createCheckoutCard(ord) : createOrderCard(ord);
       container.appendChild(card);
     });
   }
@@ -1516,8 +1506,104 @@ function renderPagination(totalPages) {
 // ========================================================
 // Order Detail Modal
 // ========================================================
+const CHECKOUT_EYE_ICON_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>';
+const FILE_DOC_ICON_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15h6"/><path d="M9 11h2"/></svg>';
+const FILE_DOWNLOAD_ICON_SVG = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>';
+
 function checkoutDetailButton(checkout) {
-  return canViewCheckoutTask(state.admin) ? `<button type="button" class="btn-outline btn-detail-checkout" data-checkout-id="${checkout.id}">Lihat detail tugas</button>` : '';
+  return canViewCheckoutTask(state.admin)
+    ? `<button type="button" class="btn-outline btn-detail-checkout checkout-btn-detail" data-checkout-id="${escapeHtml(String(checkout.id))}">${CHECKOUT_EYE_ICON_SVG}<span>Lihat detail tugas</span></button>`
+    : '';
+}
+
+function createCheckoutCard(po) {
+  const card = document.createElement('div');
+  card.className = 'entry-card order-responsive-card checkout-order-card';
+
+  const custName = getCustomerName(po);
+  const custEmail = po.customer?.email || '-';
+  const initials = getInitials(custName);
+  const code = String(po.order_code || po.id || '-');
+  const priceFormatted = formatRupiah(po.total_price);
+  const dateFormatted = formatCardDate(po.created_at);
+  const statusInfo = checkoutPaymentPillInfo(po);
+  const typeBadgeHtml = renderOrderTypeBadge(po);
+  const detailBtnHtml = checkoutDetailButton(po);
+  const emailHtml = custEmail !== '-'
+    ? `<a href="mailto:${encodeURIComponent(custEmail)}" class="odc-customer-email">${escapeHtml(custEmail)}</a>`
+    : '<span class="odc-customer-email">-</span>';
+
+  card.innerHTML = `
+    <div class="odc-mobile-top">
+      <div class="odc-mobile-meta">
+        <div class="odc-mobile-total">
+          <span class="odc-section-label">TOTAL PEMBAYARAN</span>
+          <span class="odc-price-val odc-price-mobile">${priceFormatted}</span>
+        </div>
+        <span class="odc-date-val">${dateFormatted}</span>
+      </div>
+      <div class="odc-code-box checkout-code-box">
+        <span>${escapeHtml(code)}</span>${typeBadgeHtml}
+      </div>
+      <div class="odc-mobile-customer-row">
+        <div class="odc-user-section">
+          <div class="odc-avatar">${escapeHtml(initials)}</div>
+          <div class="odc-user-info">
+            <span class="odc-customer-name">${escapeHtml(custName)}</span>
+            ${emailHtml}
+          </div>
+        </div>
+        <span class="odc-status-pill ${statusInfo.pillClass}">
+          <span class="odc-status-dot ${statusInfo.dotClass}"></span>
+          ${statusInfo.label}
+        </span>
+      </div>
+    </div>
+
+    <div class="odc-desktop-top checkout-desktop-top">
+      <div class="odc-user-section">
+        <div class="odc-avatar">${escapeHtml(initials)}</div>
+        <div class="odc-user-info">
+          <div class="odc-code-row">
+            <span class="odc-code">${escapeHtml(code)}</span>
+            ${typeBadgeHtml}
+          </div>
+          <div class="odc-customer-meta">
+            <b>${escapeHtml(custName)}</b> · ${emailHtml}
+          </div>
+        </div>
+      </div>
+
+      <div class="checkout-status-col">
+        <span class="odc-status-pill ${statusInfo.pillClass}">
+          <span class="odc-status-dot ${statusInfo.dotClass}"></span>
+          ${statusInfo.label}
+        </span>
+        <span class="checkout-substatus">Checkout situs</span>
+      </div>
+
+      <div class="odc-price-section">
+        <span class="odc-price-val">${priceFormatted}</span>
+        <span class="odc-date-val">${dateFormatted}</span>
+      </div>
+    </div>
+
+    ${detailBtnHtml ? `<div class="checkout-card-actions">${detailBtnHtml}</div>` : ''}
+  `;
+
+  return card;
+}
+
+function formatAttachmentSize(bytes) {
+  const num = Number(bytes);
+  if (!Number.isFinite(num) || num < 0) return '0 B';
+  if (num >= 1024 * 1024) {
+    return `${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 }).format(num / (1024 * 1024))} MB`;
+  }
+  if (num >= 1024) {
+    return `${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 1 }).format(num / 1024)} KB`;
+  }
+  return `${new Intl.NumberFormat('id-ID').format(num)} B`;
 }
 
 async function openCheckoutDetail(checkoutId, button) {
@@ -1532,6 +1618,91 @@ async function openCheckoutDetail(checkoutId, button) {
   } catch (error) {
     showNotice(error.message || 'Detail tugas gagal dimuat. Silakan coba lagi.');
   } finally { if (button) button.disabled = false; }
+}
+
+async function renderPrivateTaskFiles(panel, code) {
+  try {
+    const params = new URLSearchParams({order_code:code});
+    async function read(fileId) {
+      const client = await getSupabase();
+      const {data:{session}} = await client.auth.getSession();
+      if (!session) throw new Error('Silakan login kembali.');
+      const query = new URLSearchParams(params);
+      if (fileId) query.set('attachment_id',fileId);
+      const res = await fetch('https://jokiin.my.id/api/workplace/task-files/?' + query, {
+        headers:{Authorization:'Bearer ' + session.access_token},cache:'no-store'
+      });
+      if(res.status===401)throw new Error('Sesi berakhir. Silakan login kembali.');
+      if (!res.ok) throw new Error('Lampiran belum dapat dibuka.');
+      return res;
+    }
+    const {attachments} = await (await read()).json();
+    if (!panel.isConnected) return;
+    if (attachments.length && panel.previousElementSibling?.textContent === 'Belum ada lampiran.') {
+      panel.previousElementSibling.remove();
+    }
+    if (!attachments.length) return;
+
+    panel.className = 'odm-attachments-group';
+    const label = document.createElement('span');
+    label.className = 'detail-label';
+    label.textContent = 'Lampiran tugas';
+    panel.appendChild(label);
+
+    for (const file of attachments) {
+      const rawName = String(file.filename || 'Lampiran');
+      const ext = rawName.includes('.') ? rawName.split('.').pop().toUpperCase() : 'FILE';
+      const isReady = file.state === 'ready';
+      const stateLabel = ({ ready: 'Tersimpan', writing: 'Mengunggah' }[file.state] || String(file.state || '-'));
+
+      const row = document.createElement('div');
+      row.className = 'odm-file-card';
+      row.innerHTML = `
+        <div class="odm-file-icon" aria-hidden="true">${FILE_DOC_ICON_SVG}</div>
+        <div class="odm-file-info">
+          <span class="odm-file-name">${escapeHtml(rawName)}</span>
+          <span class="odm-file-meta">
+            <span class="odm-file-dot ${isReady ? 'ready' : 'writing'}" aria-hidden="true"></span>
+            <span>${escapeHtml(formatAttachmentSize(file.size_bytes))} · ${escapeHtml(ext)} · ${escapeHtml(stateLabel)}</span>
+          </span>
+        </div>
+      `;
+
+      if (isReady) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'odm-file-download-btn';
+        button.innerHTML = `${FILE_DOWNLOAD_ICON_SVG}<span>Unduh</span>`;
+        button.onclick = async () => {
+          button.disabled = true;
+          button.innerHTML = `${FILE_DOWNLOAD_ICON_SVG}<span>Mengunduh…</span>`;
+          try {
+            const url = URL.createObjectURL(await (await read(file.id)).blob());
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = rawName;
+            link.click();
+            button.innerHTML = `${FILE_DOWNLOAD_ICON_SVG}<span>Unduh</span>`;
+            setTimeout(() => URL.revokeObjectURL(url), 60000);
+          } catch (error) {
+            button.innerHTML = `${FILE_DOWNLOAD_ICON_SVG}<span>Coba lagi</span>`;
+            button.title = error?.message || 'Gagal mengunduh';
+          } finally {
+            button.disabled = false;
+          }
+        };
+        row.appendChild(button);
+      }
+      panel.appendChild(row);
+    }
+  } catch (error) {
+    if (!panel.isConnected) return;
+    panel.className = 'odm-attachments-group';
+    const errEl = document.createElement('p');
+    errEl.className = 'odm-file-error';
+    errEl.textContent = error.message;
+    panel.appendChild(errEl);
+  }
 }
 
 let detailReturnFocus = null;
@@ -1687,7 +1858,13 @@ function openOrderDetail(orderId, checkout = null) {
   });
 
   if (!gDrive && attachments.length === 0) {
-    linksContainer.innerHTML = '<span style="font-size: 12px; color: #6B6459;">Belum ada lampiran.</span>';
+    linksContainer.innerHTML = '<span class="odm-empty-attachments">Belum ada lampiran.</span>';
+  }
+
+  if (canViewCheckoutTask(state.admin) && order.order_code) {
+    const panel = document.createElement('div');
+    linksContainer.appendChild(panel);
+    void renderPrivateTaskFiles(panel, order.order_code);
   }
 
   // Invoice button in order detail modal for paid orders
@@ -1830,18 +2007,7 @@ function renderPayments() {
     poContainer.innerHTML = '<div class="entry-card" style="font-size: 13px; color: var(--ink-muted);">Tidak ada checkout situs.</div>';
   } else {
     filteredPO.forEach(po => {
-      const card = document.createElement('div');
-      card.className = 'entry-card';
-      card.innerHTML = `
-        <div style="display: flex; justify-content: space-between;">
-          <span style="font-weight: 800;">${escapeHtml(po.order_code)}${renderOrderTypeBadge(po)}</span>
-          ${checkoutPaymentBadge(po)}
-        </div>
-        <div style="font-size: 13px;">${escapeHtml(po.customer?.name || 'Pelanggan')} • <a href="mailto:${encodeURIComponent(po.customer?.email || '')}" style="color: var(--accent-blue);">${escapeHtml(po.customer?.email || '-')}</a></div>
-        <div style="font-size: 15px; font-weight: 800; color: var(--ink);">${formatRupiah(po.total_price)}</div>
-        ${checkoutDetailButton(po)}
-      `;
-      poContainer.appendChild(card);
+      poContainer.appendChild(createCheckoutCard(po));
     });
   }
 
