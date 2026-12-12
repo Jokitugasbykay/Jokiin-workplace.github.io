@@ -196,68 +196,80 @@
     const style = document.createElement('style');
     style.id = 'jokiin-catalog-admin-styles';
     style.textContent = `
-      .cat-admin-wrap { display:flex; flex-direction:column; gap:20px; font-family:"Plus Jakarta Sans",system-ui,sans-serif; color:#1b2430; }
-      .cat-card { background:#fff; border:1px solid #e3e8ee; border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:14px; }
-      .cat-card.sp { background:#fff8e6; border-color:#f6d98a; }
-      .cat-hd { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-      .cat-hd h3 { margin:0; font-size:16px; font-weight:700; color:#1b2430; }
-      .cat-hd p { margin:2px 0 0; font-size:12px; color:#6b7785; }
+      .cat-admin-wrap { display:flex; flex-direction:column; gap:20px; width:100%; min-width:0; font-family:'Manrope',system-ui,sans-serif; color:#141F1A; }
+      .cat-card { background:#FFFFFF; border:1px solid #E6E4DD; border-radius:16px; padding:22px; display:flex; flex-direction:column; gap:14px; min-width:0; box-shadow:0 1px 3px rgba(20,31,26,0.04), 0 4px 12px -4px rgba(20,31,26,0.03); }
+      .cat-card.sp { background:#FAF7EE; border-color:#E7DAB4; }
+      .cat-hd { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+      .cat-hd h3 { margin:0; font-size:17px; font-weight:700; color:#141F1A; font-family:'Fraunces',Georgia,serif; }
+      .cat-hd p { margin:3px 0 0; font-size:12.5px; color:#5C6961; }
       .cat-sw { position:relative; display:inline-flex; flex:none; align-items:center; cursor:pointer; }
       .cat-sw input { position:absolute; opacity:0; width:100%; height:100%; margin:0; cursor:pointer; }
-      .cat-sw span { width:52px; height:30px; border-radius:999px; background:#c5ccd6; position:relative; transition:.2s; display:inline-block; }
-      .cat-sw span::after { content:""; position:absolute; left:3px; top:3px; width:24px; height:24px; border-radius:50%; background:#fff; transition:.2s; }
-      .cat-sw input:checked + span { background:#16a36b; }
+      .cat-sw span { width:50px; height:28px; border-radius:999px; background:#CFCAC0; position:relative; transition:background-color .2s ease; display:inline-block; }
+      .cat-sw span::after { content:""; position:absolute; left:3px; top:3px; width:22px; height:22px; border-radius:50%; background:#FFFFFF; box-shadow:0 1px 3px rgba(0,0,0,0.16); transition:left .2s cubic-bezier(0.22, 1, 0.36, 1); }
+      .cat-sw input:checked + span { background:#146C43; }
       .cat-sw input:checked + span::after { left:25px; }
-      .cat-sw input:focus-visible + span { outline:3px solid #9bb0ff; }
-      .cat-cd-wrap { background:#fff; border:1px solid #f2d279; border-radius:14px; padding:14px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; }
+      .cat-sw input:focus-visible + span { outline:2.5px solid #146C43; outline-offset:2px; }
+      .cat-cd-wrap { background:#FFFFFF; border:1px solid #E7DAB4; border-radius:14px; padding:16px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; }
       .cat-cd-boxes { display:flex; gap:8px; align-items:center; }
-      .cat-cd-box { background:#1b2430; color:#fff; border-radius:10px; padding:8px 12px; min-width:58px; text-align:center; display:flex; flex-direction:column; gap:2px; }
-      .cat-cd-box b { font-size:18px; font-weight:800; color:#ffd54a; line-height:1.1; font-variant-numeric:tabular-nums; }
-      .cat-cd-box small { font-size:10px; font-weight:700; color:#cbd5e1; text-transform:uppercase; letter-spacing:.05em; }
+      .cat-cd-box { background:#141F1A; color:#F4F3EF; border-radius:10px; padding:8px 12px; min-width:56px; text-align:center; display:flex; flex-direction:column; gap:2px; }
+      .cat-cd-box b { font-size:18px; font-weight:800; color:#FCD34D; line-height:1.1; font-variant-numeric:tabular-nums; }
+      .cat-cd-box small { font-size:10px; font-weight:700; color:#A8B5AD; text-transform:uppercase; letter-spacing:.05em; }
       .cat-cd-controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; flex:1; min-width:240px; justify-content:flex-end; }
       .cat-preset-btn { min-height:36px; padding:0 12px; border-radius:8px; border:1px solid #E5D4A1; background:#FBF4E4; color:#78350f; font:700 12px inherit; cursor:pointer; transition:background-color .18s ease, transform .18s ease; }
       .cat-preset-btn:hover:not(:disabled) { background:#F6E8C6; transform:translateY(-1px); }
-      .cat-btn { min-height:40px; padding:0 16px; border-radius:10px; border:1px solid var(--border, #DCD9D0); background:#fff; color:var(--ink, #141F1A); font:600 13px inherit; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; transition:background-color .18s ease, border-color .18s ease, transform .2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .2s ease; }
+      .cat-btn { min-height:42px; padding:0 16px; border-radius:10px; border:1px solid var(--border, #DCD9D0); background:#FFFFFF; color:var(--ink, #141F1A); font:600 13px 'Manrope',system-ui,sans-serif; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; transition:background-color .18s ease, border-color .18s ease, transform .2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .2s ease; }
       .cat-btn:hover:not(:disabled) { background:#F4F2EC; border-color:#C3BEB3; transform:translateY(-1px); }
       .cat-btn:active:not(:disabled) { transform:scale(0.985); }
       .cat-btn:focus-visible, .cat-preset-btn:focus-visible { outline:2px solid #146C43; outline-offset:2px; }
-      .cat-btn.p { background:#146C43; border-color:#146C43; color:#fff; }
+      .cat-btn.p { background:#146C43; border-color:#146C43; color:#FFFFFF; }
       .cat-btn.p:hover:not(:disabled) { background:#0F5635; border-color:#0F5635; box-shadow:0 8px 18px -6px rgba(20, 108, 67, 0.35); }
       .cat-btn.y { background:#FBF4E4; border-color:#E5D4A1; color:#78350f; }
       .cat-btn.y:hover:not(:disabled) { background:#F6E8C6; border-color:#D9C07C; }
       .cat-btn.danger { background:#FDEEEF; border-color:#F5C2C7; color:#B93842; }
       .cat-btn.danger:hover:not(:disabled) { background:#FADBD8; border-color:#EC9FA7; }
       .cat-btn:disabled, .cat-preset-btn:disabled { opacity:.55; cursor:not-allowed; transform:none; box-shadow:none; }
-      .cat-g2 { display:grid; grid-template-columns:1.3fr 1fr; gap:20px; align-items:start; }
+      .cat-g2 { display:grid; grid-template-columns:minmax(0, 1.3fr) minmax(0, 1fr); gap:20px; align-items:start; width:100%; }
+      .cat-g2 > * { min-width:0; }
+      .cat-desktop-table-wrap { width:100%; overflow-x:auto; }
       .cat-table { width:100%; border-collapse:collapse; font-size:13px; }
-      .cat-table th { text-align:left; color:#6b7785; font-size:11px; letter-spacing:.06em; padding:8px 6px; border-bottom:1px solid #e3e8ee; }
-      .cat-table td { padding:10px 6px; border-bottom:1px solid #eef1f5; vertical-align:middle; }
-      .cat-table tr.selected-row { background:#f0f4ff; }
-      .cat-table tr.clickable-row { cursor:pointer; }
-      .cat-lb { border:1px solid #d69a00; color:#8a5d00; font-weight:800; font-size:10px; letter-spacing:.08em; padding:3px 8px; border-radius:999px; display:inline-block; background:#fffbeb; }
-      .cat-label { display:flex; flex-direction:column; gap:5px; font-size:12px; font-weight:600; color:#3a4654; }
-      .cat-input { min-height:44px; border:1px solid #cfd6e0; border-radius:10px; padding:0 12px; font:400 14px "Plus Jakarta Sans",sans-serif; background:#fff; color:#1b2430; width:100%; box-sizing:border-box; }
-      .cat-fr { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-      .cat-ok { display:inline-flex; align-items:center; gap:6px; color:#0e8a5c; font-weight:700; font-size:12px; }
-      .cat-ok::before { content:""; width:8px; height:8px; border-radius:50%; background:#16a36b; }
+      .cat-table th { text-align:left; color:#5C6961; font-size:11px; font-weight:700; letter-spacing:.06em; padding:10px 8px; border-bottom:1px solid #E6E4DD; }
+      .cat-table td { padding:12px 8px; border-bottom:1px solid #EFECE6; vertical-align:middle; }
+      .cat-table tr.selected-row { background:#F4FAF6; }
+      .cat-table tr.clickable-row { cursor:pointer; transition:background-color .15s ease; }
+      .cat-table tr.clickable-row:hover { background:#FAF9F5; }
+      .cat-lb { border:1px solid #D9C07C; color:#8A5D00; font-weight:800; font-size:10px; letter-spacing:.08em; padding:3px 8px; border-radius:999px; display:inline-block; background:#FBF4E4; }
+      .cat-label { display:flex; flex-direction:column; gap:6px; font-size:12.5px; font-weight:600; color:#414D46; min-width:0; }
+      .cat-input { height:44px; min-height:44px; border:1px solid #DCD9D0; border-radius:10px; padding:10px 14px; font:500 14px/1.35 'Manrope',system-ui,sans-serif; background:#FAF9F5; color:#141F1A; width:100%; box-sizing:border-box; transition:border-color .18s ease, box-shadow .18s ease, background-color .18s ease; outline:none; }
+      .cat-input:hover:not(:focus):not(:disabled) { border-color:#B9B4A9; background:#FFFFFF; }
+      .cat-input:focus { background:#FFFFFF; border-color:#146C43; box-shadow:0 0 0 3px rgba(20, 108, 67, 0.12); }
+      textarea.cat-input { height:auto; min-height:84px; resize:vertical; }
+      .cat-fr { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:12px; }
+      .cat-ok { display:inline-flex; align-items:center; gap:6px; color:#146C43; background:#E8F3EC; border:1px solid #CFE3D6; border-radius:8px; padding:4px 10px; font-weight:700; font-size:12px; }
+      .cat-ok::before { content:""; width:7px; height:7px; border-radius:50%; background:#146C43; }
       .cat-row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
-      .cat-ln { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid #eef1f5; }
+      .cat-ln { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 0; border-top:1px solid #EFECE6; }
       .cat-mobile-list { display:none; flex-direction:column; }
-      .cat-toast { position:fixed; bottom:84px; right:20px; z-index:99999; background:#0f172a; color:#fff; padding:12px 18px; border-radius:12px; font-size:13px; font-weight:600; box-shadow:0 10px 25px rgba(0,0,0,.2); opacity:0; transform:translateY(10px); pointer-events:none; transition:opacity .2s,transform .2s; }
+      .cat-toast { position:fixed; bottom:84px; right:20px; z-index:10001; background:#141F1A; color:#F4F3EF; padding:12px 18px; border-radius:12px; font-size:13px; font-weight:600; box-shadow:0 10px 25px rgba(20,31,26,.22); opacity:0; transform:translateY(10px); pointer-events:none; transition:opacity .2s,transform .2s; }
       .cat-toast--visible { opacity:1; transform:translateY(0); }
-      .cat-toast--error { background:#be123c; }
+      .cat-toast--error { background:#B93842; color:#FFFFFF; }
 
-      /* Modal Pop-up Tambah Layanan */
-      .cat-modal-overlay { position:fixed; inset:0; background:rgba(15,23,42,0.65); z-index:99999; display:none; align-items:center; justify-content:center; padding:16px; backdrop-filter:blur(3px); }
-      .cat-modal-sheet { background:#fff; border-radius:20px; max-width:540px; width:100%; max-height:92vh; overflow-y:auto; padding:24px; box-shadow:0 24px 48px rgba(0,0,0,0.24); display:flex; flex-direction:column; gap:16px; box-sizing:border-box; animation:cat-pop-modal .2s ease-out; }
-      @keyframes cat-pop-modal { from { opacity:0; transform:scale(0.95); } to { opacity:1; transform:scale(1); } }
+      /* Portal Modal Pop-up Tambah Layanan (mounted on document.body) */
+      .cat-modal-overlay { position:fixed; inset:0; background:rgba(20,31,26,0.48); z-index:10000; display:none; align-items:center; justify-content:center; padding:16px; box-sizing:border-box; }
+      .cat-modal-sheet { background:#FFFFFF; border:1px solid #E6E4DD; border-radius:20px; max-width:520px; width:100%; max-height:90dvh; overflow-y:auto; padding:24px; box-shadow:0 24px 48px -12px rgba(20,31,26,0.26); display:flex; flex-direction:column; gap:16px; box-sizing:border-box; animation:cat-pop-modal .24s cubic-bezier(0.22, 1, 0.36, 1) both; }
+      .cat-modal-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; border-bottom:1px solid #EFECE6; padding-bottom:14px; }
+      .cat-modal-head h3 { margin:0; font-family:'Fraunces',Georgia,serif; font-size:21px; font-weight:600; color:#141F1A; line-height:1.25; }
+      .cat-modal-head p { margin:3px 0 0; font-size:12.5px; color:#5C6961; }
+      .cat-modal-close { width:36px; height:36px; flex:0 0 36px; border-radius:10px; border:1px solid #E6E4DD; background:#F4F2EC; color:#414D46; display:inline-flex; align-items:center; justify-content:center; font-size:20px; line-height:1; cursor:pointer; transition:background-color .18s ease, color .18s ease; }
+      .cat-modal-close:hover { background:#EAE6DC; color:#141F1A; }
+      @keyframes cat-pop-modal { from { opacity:0; transform:translate3d(0, 10px, 0) scale(0.97); } to { opacity:1; transform:translate3d(0, 0, 0) scale(1); } }
 
-      @media (max-width: 820px) {
+      @media (max-width: 900px) {
         .cat-g2 { grid-template-columns:1fr; }
         .cat-fr { grid-template-columns:1fr; }
         .cat-desktop-table-wrap { display:none; }
         .cat-mobile-list { display:flex; }
         .cat-cd-controls { justify-content:flex-start; }
+        .cat-input { font-size:16px; }
       }
     `;
     document.head.appendChild(style);
@@ -432,8 +444,188 @@
     catalogState.countdownInterval = setInterval(tick, 1000);
   }
 
-  function renderAllViews() {
+  function isAddModalOpen() {
+    const modal = document.getElementById('cat-modal-add-service');
+    return Boolean(modal && modal.style.display === 'flex');
+  }
+
+  function ensureAddServiceModal() {
+    let modal = document.getElementById('cat-modal-add-service');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'cat-modal-add-service';
+      modal.className = 'cat-modal-overlay';
+      modal.innerHTML = `
+        <div class="cat-modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-add-title">
+          <div class="cat-modal-head">
+            <div>
+              <h3 id="modal-add-title">Tambah Layanan Baru</h3>
+              <p>Layanan jasa baru akan langsung tersimpan ke database.</p>
+            </div>
+            <button type="button" id="btn-close-modal-add" class="cat-modal-close" aria-label="Tutup modal">&times;</button>
+          </div>
+          <form id="form-modal-add-service" style="display:flex;flex-direction:column;gap:14px;">
+            <label class="cat-label">Nama Layanan
+              <input class="cat-input" id="modal-add-nama" placeholder="Contoh: Joki Analisis Data SPSS" required>
+            </label>
+            <div class="cat-fr">
+              <label class="cat-label">Kategori
+                <input class="cat-input" id="modal-add-kategori" placeholder="Akademik / Desain / dll." value="Akademik" required>
+              </label>
+              <label class="cat-label">Harga Dasar (Rp)
+                <input class="cat-input" type="number" min="0" step="500" id="modal-add-harga" placeholder="Contoh: 50000" required>
+              </label>
+            </div>
+            <div class="cat-fr">
+              <label class="cat-label">Diskon (%)
+                <input class="cat-input" type="number" min="0" max="100" step="1" id="modal-add-diskon" value="0">
+              </label>
+              <label class="cat-label">Kuota / Stok Layanan
+                <input class="cat-input" type="text" id="modal-add-stok" value="Tidak terbatas" placeholder="Tidak terbatas">
+              </label>
+            </div>
+            <label class="cat-label">Deskripsi Layanan &amp; Manfaat
+              <textarea class="cat-input" id="modal-add-deskripsi" rows="3" placeholder="Jelaskan cakupan pengerjaan atau poin manfaat..."></textarea>
+            </label>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 0;">
+              <div>
+                <b style="font-size:13px;color:#141F1A;">Status Langsung Aktif</b>
+                <p style="margin:2px 0 0;font-size:11.5px;color:#5C6961;">Layanan akan langsung aktif dan tayang di website katalog.</p>
+              </div>
+              <label class="cat-sw">
+                <input type="checkbox" id="modal-add-active" checked>
+                <span></span>
+              </label>
+            </div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:6px;">
+              <button type="button" class="cat-btn" id="btn-cancel-modal-add">Batal</button>
+              <button type="submit" class="cat-btn p" id="btn-submit-modal-add">Simpan Layanan</button>
+            </div>
+          </form>
+        </div>
+      `;
+      document.body.appendChild(modal);
+    } else if (modal.parentElement !== document.body && document.body) {
+      document.body.appendChild(modal);
+    }
+
+    if (!modal.dataset.bound) {
+      modal.dataset.bound = '1';
+      const closeBtn = modal.querySelector('#btn-close-modal-add');
+      const cancelBtn = modal.querySelector('#btn-cancel-modal-add');
+      const form = modal.querySelector('#form-modal-add-service');
+
+      closeBtn?.addEventListener('click', closeAddModal);
+      cancelBtn?.addEventListener('click', closeAddModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeAddModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && isAddModalOpen()) {
+          e.preventDefault();
+          closeAddModal();
+        }
+      });
+
+      form?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const submitBtn = form.querySelector('#btn-submit-modal-add');
+        const nama = (form.querySelector('#modal-add-nama')?.value || '').trim();
+        const kategori = (form.querySelector('#modal-add-kategori')?.value || 'Akademik').trim();
+        const harga = Math.max(0, parseInt(form.querySelector('#modal-add-harga')?.value || '0', 10) || 0);
+        const diskon = Math.min(100, Math.max(0, parseInt(form.querySelector('#modal-add-diskon')?.value || '0', 10) || 0));
+        const stokInput = (form.querySelector('#modal-add-stok')?.value || '').trim();
+        const deskripsi = (form.querySelector('#modal-add-deskripsi')?.value || '').trim();
+        const isActive = Boolean(form.querySelector('#modal-add-active')?.checked);
+
+        if (!nama) {
+          showCatalogToast('Nama layanan wajib diisi.', true);
+          return;
+        }
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Menyimpan...';
+        }
+
+        const isStockNumber = /^\d+$/.test(stokInput);
+        const finalStok = isStockNumber ? parseInt(stokInput, 10) : (stokInput || 'Tidak terbatas');
+
+        const newServiceObj = {
+          name: nama,
+          description: deskripsi,
+          price: harga,
+          sale_percent: diskon,
+          status: isActive ? 'active' : 'inactive',
+          is_active: isActive,
+          slug: slugify(nama)
+        };
+
+        let createdId = Date.now();
+        try {
+          if (typeof window.getSupabase === 'function') {
+            const sb = await window.getSupabase();
+            const { data } = await sb.from('services').insert([newServiceObj]).select().single();
+            if (data?.id) createdId = data.id;
+          }
+        } catch (_) {}
+
+        const newProduct = {
+          id: createdId,
+          nama: nama,
+          slug: slugify(nama),
+          kategori: kategori,
+          deskripsi: deskripsi,
+          harga_dasar: harga,
+          diskon_persen: diskon,
+          stok: finalStok === 'Tidak terbatas' ? null : finalStok,
+          is_active: isActive,
+          is_limited_edition: false,
+          status: isActive ? 'active' : 'inactive'
+        };
+
+        catalogState.products.unshift(newProduct);
+        catalogState.selectedProductId = createdId;
+
+        if (window.state?.services && Array.isArray(window.state.services)) {
+          window.state.services.unshift({
+            id: createdId,
+            ...newServiceObj
+          });
+        }
+
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Simpan Layanan';
+        }
+        broadcastCatalogChange();
+        closeAddModal();
+        showCatalogToast(`Layanan "${nama}" berhasil ditambahkan!`);
+        renderAllViews({ force: true });
+      });
+    }
+
+    return modal;
+  }
+
+  function openAddModal() {
+    const modal = ensureAddServiceModal();
+    modal.style.display = 'flex';
+    const inputNama = modal.querySelector('#modal-add-nama');
+    if (inputNama) inputNama.focus();
+  }
+
+  function closeAddModal() {
+    const modal = document.getElementById('cat-modal-add-service');
+    if (!modal) return;
+    modal.style.display = 'none';
+    const form = modal.querySelector('#form-modal-add-service');
+    if (form) form.reset();
+  }
+
+  function renderAllViews(options = {}) {
     injectStyles();
+    ensureAddServiceModal();
 
     // Hitung layanan aktif dari data riil (is_active !== false)
     const activeCount = catalogState.products.filter(p => p.is_active !== false && p.status !== 'inactive').length;
@@ -464,6 +656,15 @@
       } else if (viewProducts) {
         viewProducts.appendChild(mount);
       }
+    }
+
+    // Do not wipe DOM during background polling while add-service modal is open or user is typing in a field
+    const activeEl = document.activeElement;
+    const editingInsideMount = Boolean(
+      mount && activeEl && mount.contains(activeEl) && /^(INPUT|TEXTAREA|SELECT)$/.test(activeEl.tagName || '')
+    );
+    if (!options.force && (isAddModalOpen() || editingInsideMount)) {
+      return;
     }
 
     if (mount) {
@@ -700,57 +901,6 @@
         </div>
 
         ${renderIntegrationCardHtml()}
-
-        <!-- Modal Dialog Pop-up: Tambah Layanan Baru -->
-        <div id="cat-modal-add-service" class="cat-modal-overlay">
-          <div class="cat-modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-add-title">
-            <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:12px;">
-              <div>
-                <h3 id="modal-add-title" style="margin:0;font-size:18px;font-weight:700;color:#1b2430;">Tambah Layanan Baru</h3>
-                <p style="margin:2px 0 0;font-size:12px;color:#6b7785;">Layanan jasa baru akan langsung tersimpan ke database.</p>
-              </div>
-              <button type="button" id="btn-close-modal-add" style="background:transparent;border:none;font-size:24px;cursor:pointer;color:#64748b;line-height:1;padding:4px 8px;">&times;</button>
-            </div>
-            <form id="form-modal-add-service" style="display:flex;flex-direction:column;gap:14px;">
-              <label class="cat-label">Nama Layanan
-                <input class="cat-input" id="modal-add-nama" placeholder="Contoh: Joki Analisis Data SPSS" required>
-              </label>
-              <div class="cat-fr">
-                <label class="cat-label">Kategori
-                  <input class="cat-input" id="modal-add-kategori" placeholder="Akademik / Desain / dll." value="Akademik" required>
-                </label>
-                <label class="cat-label">Harga Dasar (Rp)
-                  <input class="cat-input" type="number" min="0" step="500" id="modal-add-harga" placeholder="Contoh: 50000" required>
-                </label>
-              </div>
-              <div class="cat-fr">
-                <label class="cat-label">Diskon (%)
-                  <input class="cat-input" type="number" min="0" max="100" step="1" id="modal-add-diskon" value="0">
-                </label>
-                <label class="cat-label">Kuota / Stok Layanan
-                  <input class="cat-input" type="text" id="modal-add-stok" value="Tidak terbatas" placeholder="Tidak terbatas">
-                </label>
-              </div>
-              <label class="cat-label">Deskripsi Layanan &amp; Manfaat
-                <textarea class="cat-input" id="modal-add-deskripsi" rows="3" placeholder="Jelaskan cakupan pengerjaan atau poin manfaat..." style="resize:vertical;padding:8px 12px;height:auto;min-height:70px;"></textarea>
-              </label>
-              <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 0;">
-                <div>
-                  <b style="font-size:13px;">Status Langsung Aktif</b>
-                  <p style="margin:2px 0 0;font-size:11px;color:#6b7785;">Layanan akan langsung aktif dan tayang di website katalog.</p>
-                </div>
-                <label class="cat-sw">
-                  <input type="checkbox" id="modal-add-active" checked>
-                  <span></span>
-                </label>
-              </div>
-              <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px;">
-                <button type="button" class="cat-btn" id="btn-cancel-modal-add">Batal</button>
-                <button type="submit" class="cat-btn p" id="btn-submit-modal-add">Simpan Layanan</button>
-              </div>
-            </form>
-          </div>
-        </div>
       `;
 
       bindMountEvents(mount);
@@ -866,7 +1016,7 @@
       row.addEventListener('click', () => {
         const pid = row.getAttribute('data-select-product');
         catalogState.selectedProductId = isNaN(Number(pid)) ? pid : Number(pid);
-        renderAllViews();
+        renderAllViews({ force: true });
       });
     });
 
@@ -1111,110 +1261,13 @@
       });
     }
 
-    // ── MODAL POP-UP: Tambah Layanan Baru ──
+    // Bind + Tambah Layanan button to persistent document.body portal modal
     const addProdBtn = mount.querySelector('#cat-btn-add-product');
-    const modalAdd = mount.querySelector('#cat-modal-add-service');
-    const closeAddBtn = mount.querySelector('#btn-close-modal-add');
-    const cancelAddBtn = mount.querySelector('#btn-cancel-modal-add');
-    const formModalAdd = mount.querySelector('#form-modal-add-service');
-
-    function openAddModal() {
-      if (!modalAdd) return;
-      modalAdd.style.display = 'flex';
-      const inputNama = modalAdd.querySelector('#modal-add-nama');
-      if (inputNama) inputNama.focus();
-    }
-
-    function closeAddModal() {
-      if (!modalAdd) return;
-      modalAdd.style.display = 'none';
-      if (formModalAdd) formModalAdd.reset();
-    }
-
     if (addProdBtn) {
       addProdBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
         openAddModal();
-      });
-    }
-    if (closeAddBtn) closeAddBtn.addEventListener('click', closeAddModal);
-    if (cancelAddBtn) cancelAddBtn.addEventListener('click', closeAddModal);
-    if (modalAdd) {
-      modalAdd.addEventListener('click', (e) => {
-        if (e.target === modalAdd) closeAddModal();
-      });
-    }
-
-    if (formModalAdd) {
-      formModalAdd.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const nama = (formModalAdd.querySelector('#modal-add-nama')?.value || '').trim();
-        const kategori = (formModalAdd.querySelector('#modal-add-kategori')?.value || 'Akademik').trim();
-        const harga = Math.max(0, parseInt(formModalAdd.querySelector('#modal-add-harga')?.value || '0', 10) || 0);
-        const diskon = Math.min(100, Math.max(0, parseInt(formModalAdd.querySelector('#modal-add-diskon')?.value || '0', 10) || 0));
-        const stokInput = (formModalAdd.querySelector('#modal-add-stok')?.value || '').trim();
-        const deskripsi = (formModalAdd.querySelector('#modal-add-deskripsi')?.value || '').trim();
-        const isActive = Boolean(formModalAdd.querySelector('#modal-add-active')?.checked);
-
-        if (!nama) {
-          showCatalogToast('Nama layanan wajib diisi.', true);
-          return;
-        }
-
-        const isStockNumber = /^\d+$/.test(stokInput);
-        const finalStok = isStockNumber ? parseInt(stokInput, 10) : (stokInput || 'Tidak terbatas');
-
-        const newServiceObj = {
-          name: nama,
-          description: deskripsi,
-          price: harga,
-          sale_percent: diskon,
-          status: isActive ? 'active' : 'inactive',
-          is_active: isActive,
-          slug: slugify(nama)
-        };
-
-        let createdId = Date.now();
-
-        // 1. Simpan ke database Supabase public.services
-        try {
-          if (typeof window.getSupabase === 'function') {
-            const sb = await window.getSupabase();
-            const { data } = await sb.from('services').insert([newServiceObj]).select().single();
-            if (data?.id) createdId = data.id;
-          }
-        } catch (_) {}
-
-        const newProduct = {
-          id: createdId,
-          nama: nama,
-          slug: slugify(nama),
-          kategori: kategori,
-          deskripsi: deskripsi,
-          harga_dasar: harga,
-          diskon_persen: diskon,
-          stok: finalStok === 'Tidak terbatas' ? null : finalStok,
-          is_active: isActive,
-          is_limited_edition: false,
-          status: isActive ? 'active' : 'inactive'
-        };
-
-        catalogState.products.unshift(newProduct);
-        catalogState.selectedProductId = createdId;
-
-        // Sync ke state.services di app.js
-        if (window.state?.services && Array.isArray(window.state.services)) {
-          window.state.services.unshift({
-            id: createdId,
-            ...newServiceObj
-          });
-        }
-
-        broadcastCatalogChange();
-        closeAddModal();
-        showCatalogToast(`Layanan "${nama}" berhasil ditambahkan!`);
-        renderAllViews();
       });
     }
 
@@ -1307,7 +1360,7 @@
         }
 
         broadcastCatalogChange();
-        renderAllViews();
+        renderAllViews({ force: true });
         showCatalogToast(`Perubahan "${nama}" berhasil disimpan!`);
       });
     }
@@ -1339,7 +1392,7 @@
 
         broadcastCatalogChange();
         showCatalogToast(`Layanan "${sel.nama}" telah dihapus.`);
-        renderAllViews();
+        renderAllViews({ force: true });
       });
     }
   }

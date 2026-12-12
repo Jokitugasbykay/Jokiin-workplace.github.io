@@ -7356,7 +7356,7 @@ body:has(#modal-order-detail.open) {
     font-weight: 600 !important;
   }
 
-  #product-menu-section > div:last-child {
+  #product-menu-section > .product-quick-actions {
     display: grid !important;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 16px !important;

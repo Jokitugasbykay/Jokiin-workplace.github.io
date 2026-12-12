@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jokiin-admin-v71';
+const CACHE_NAME = 'jokiin-admin-v72';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
