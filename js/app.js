@@ -3869,8 +3869,8 @@ function setupSwipeGestures() {
       return;
     }
 
-    // Don't intercept inputs, toggles, buttons, chart or selector pills
-    if (target.closest('input, textarea, select, button, label.toggle-switch, .toggle-switch, .countdown-row, #perf-chart-svg-wrapper, .mode-selector, .search-container')) {
+    // Don't intercept inputs, toggles, buttons, chart, tables or selector pills
+    if (target.closest('input, textarea, select, button, label.toggle-switch, .toggle-switch, .countdown-row, #perf-chart-svg-wrapper, .mode-selector, .search-container, .keuangan-table-card, .cf-table-wrap, .chart-table-wrap')) {
       return;
     }
 
@@ -3912,16 +3912,6 @@ function setupSwipeGestures() {
         } else if (dx > 40 && idx > 0) {
           // Swiped right -> move to previous tab on the left
           switchTab(BOTTOM_TABS[idx - 1], 'left');
-        }
-      } else {
-        // Pada tab sekunder (ulasan, produk & promo sampai pelanggaran):
-        // Geser ke kanan kembali ke riwayat sebelumnya, bukan paksa ke home
-        if (dx > 45) {
-          if (activityHistoryReady && window.history && window.history.length > 1) {
-            window.history.back();
-          } else {
-            switchTab('home', 'left');
-          }
         }
       }
     }

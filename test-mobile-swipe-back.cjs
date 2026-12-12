@@ -193,21 +193,24 @@ containerListeners.touchend({
 assert.equal(vm.runInContext("state.activeTab", ctx), 'reviews', 'Edge swipe tidak boleh mereset activeTab ke home');
 assert.equal(getClassList('bottom-nav-container').contains('nav-hidden'), true, 'Tab bar harus tetap tersembunyi');
 
-// Test 10: Gesture swipe di dalam layar (clientX > 40) pada hidden-nav tab
-// Harus memanggil history.back() dan memulihkan tab riwayat sebelumnya
-vm.runInContext("switchTab('orders'); switchTab('reviews');", ctx);
-assert.equal(vm.runInContext("state.activeTab", ctx), 'reviews');
-assert.equal(getClassList('bottom-nav-container').contains('nav-hidden'), true);
+// Test 10: Gesture swipe kanan di dalam layar (clientX > 40) pada tab sekunder (HIDE_NAVBAR_TABS)
+// TIDAK boleh memanggil history.back() dan harus tetap berada pada tab aktif
+for (const secondaryTab of ['reviews', 'keuangan']) {
+  vm.runInContext(`switchTab('orders'); switchTab('${secondaryTab}');`, ctx);
+  assert.equal(vm.runInContext("state.activeTab", ctx), secondaryTab);
+  assert.equal(getClassList('bottom-nav-container').contains('nav-hidden'), true);
+  const posBefore = position;
 
-containerListeners.touchstart({
-  touches: [{ clientX: 80, clientY: 200 }],
-  target: targetMock
-});
-containerListeners.touchend({
-  changedTouches: [{ clientX: 220, clientY: 200 }]
-});
-// Karena tab sebelumnya di history adalah orders, maka orders dipulihkan
-assert.equal(vm.runInContext("state.activeTab", ctx), 'orders', 'Content swipe right harus kembali ke tab sebelumnya di riwayat');
-assert.equal(getClassList('bottom-nav-container').contains('nav-hidden'), false, 'Tab bar harus terlihat kembali di orders');
+  containerListeners.touchstart({
+    touches: [{ clientX: 80, clientY: 200 }],
+    target: targetMock
+  });
+  containerListeners.touchend({
+    changedTouches: [{ clientX: 220, clientY: 200 }]
+  });
+  assert.equal(position, posBefore, `Content swipe right pada ${secondaryTab} tidak boleh memanggil history.back()`);
+  assert.equal(vm.runInContext("state.activeTab", ctx), secondaryTab, `Content swipe right pada ${secondaryTab} harus tetap di tab aktif`);
+  assert.equal(getClassList('bottom-nav-container').contains('nav-hidden'), true, `Tab bar harus tetap tersembunyi di ${secondaryTab}`);
+}
 
 console.log('PASS: Semua pengujian navigasi mobile swipe-back, tab bar visibility, popstate, dan bfcache berhasil.');
