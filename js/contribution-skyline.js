@@ -202,7 +202,7 @@
   const PALETTES = {
     github: { light: ['#c6e48b', '#7bc96f', '#239a3b', '#196127'], dark: ['#0e4429', '#006d32', '#26a641', '#39d353'] },
     ocean: { light: ['#b8e3f5', '#6ec3eb', '#2a8fd1', '#0b4f8a'], dark: ['#0c2d4a', '#12508a', '#2a88d8', '#7cc7ff'] },
-    emerald: { light: ['#a7f3d0', '#34d399', '#059669', '#047857'], dark: ['#064e3b', '#047857', '#10b981', '#6ee7b7'] },
+    emerald: { light: ['#CFEAD9', '#7CC69E', '#2D8A5B', '#146C43'], dark: ['#064e3b', '#047857', '#10b981', '#6ee7b7'] },
   };
 
   const resolvePalette = (p, dark) => {
@@ -327,23 +327,34 @@
           <!-- Filter Admin Selector -->
           <div class="skyline-admin-filter-bar" id="skyline-admin-filter-bar" style="display: none;"></div>
 
-          <div class="skyline-stage-outer">
-            <div class="skyline-stage" id="skyline-stage">
-              <canvas class="skyline-canvas" id="skyline-canvas" tabindex="0"></canvas>
-              
-              <!-- Floating Corner Stats for 3D View -->
-              <div class="skyline-corner-stats top-right" id="skyline-corner-tr"></div>
-              <div class="skyline-corner-stats bottom-left" id="skyline-corner-bl"></div>
+          <div class="skyline-stage-outer" id="skyline-stage-outer">
+            <div class="skyline-stage-viewport">
+              <div class="skyline-stage-scroll" id="skyline-stage-scroll">
+                <div class="skyline-weekday-rail" id="skyline-weekday-rail" aria-hidden="true"></div>
+                <div class="skyline-stage" id="skyline-stage">
+                  <canvas class="skyline-canvas" id="skyline-canvas" tabindex="0"></canvas>
+                  
+                  <!-- Floating Corner Stats for 3D View -->
+                  <div class="skyline-corner-stats top-right" id="skyline-corner-tr"></div>
+                  <div class="skyline-corner-stats bottom-left" id="skyline-corner-bl"></div>
 
-              <!-- Tooltip -->
-              <div class="skyline-tooltip" id="skyline-tooltip">
-                <span id="skyline-tip-content"></span>
-                <span class="skyline-tip-arrow"></span>
+                  <!-- Tooltip -->
+                  <div class="skyline-tooltip" id="skyline-tooltip">
+                    <span id="skyline-tip-content"></span>
+                    <span class="skyline-tip-arrow"></span>
+                  </div>
+                </div>
               </div>
             </div>
 
+            <!-- Selected cell readout bar (touch-friendly detail on mobile) -->
+            <div class="skyline-tap-readout" id="skyline-tap-readout" aria-live="polite"></div>
+
             <!-- Stats Bar (shown in 2D or mobile) -->
             <div class="skyline-stats-row" id="skyline-stats-row"></div>
+
+            <!-- Compact Monthly Breakdown Table (mobile clarity + quick jump) -->
+            <div class="skyline-monthly-section" id="skyline-monthly-section"></div>
 
             <!-- Footer Toolbar -->
             <footer class="skyline-footer">
@@ -358,8 +369,12 @@
         </section>
       `;
 
-      this.stageOuter = this.mountEl.querySelector('.skyline-stage-outer');
+      this.stageOuter = this.mountEl.querySelector('#skyline-stage-outer');
+      this.stageScroll = this.mountEl.querySelector('#skyline-stage-scroll');
+      this.weekdayRail = this.mountEl.querySelector('#skyline-weekday-rail');
       this.stage = this.mountEl.querySelector('#skyline-stage');
+      this.tapReadout = this.mountEl.querySelector('#skyline-tap-readout');
+      this.monthlySection = this.mountEl.querySelector('#skyline-monthly-section');
       this.canvas = this.mountEl.querySelector('#skyline-canvas');
       this.tooltip = this.mountEl.querySelector('#skyline-tooltip');
       this.tipContent = this.mountEl.querySelector('#skyline-tip-content');
@@ -463,10 +478,19 @@
       if (options.currentAdmin !== undefined) this.options.currentAdmin = options.currentAdmin;
       if (options.unit !== undefined) this.options.unit = options.unit;
       if (options.unitPlural !== undefined) this.options.unitPlural = options.unitPlural;
+      this.hovered = -1;
+      this.pinned = -1;
+      this.activeIdx = -1;
+      this.mobileScrollSynced = false;
+      if (this.tooltip) {
+        this.tooltip.classList.remove('visible');
+        this.tooltip.classList.remove('flip-below');
+      }
       this.rebuildModel();
       this.load();
       this.retheme();
       this.relayout();
+      this.updateTapReadout();
       this.kick();
     }
 
@@ -508,6 +532,77 @@
       this.updateHintCopy();
 
       this.renderStatCards(stats, nf, dfy);
+      this.renderMonthlySummary(nf);
+    }
+
+    renderMonthlySummary(nf) {
+      if (!this.monthlySection || !this.model || !Array.isArray(this.model.cells)) return;
+      const monthFmt = new Intl.DateTimeFormat(this.options.locale || 'id-ID', { month: 'short', timeZone: 'UTC' });
+      const buckets = [];
+      const byKey = new Map();
+      for (const c of this.model.cells) {
+        const key = c.date.slice(0, 7);
+        let item = byKey.get(key);
+        if (!item) {
+          const ms = dayMs(c.date);
+          const yr = c.date.slice(2, 4);
+          item = {
+            key,
+            label: `${monthFmt.format(ms)} '${yr}`,
+            count: 0,
+            firstWeek: c.week,
+            lastWeek: c.week,
+          };
+          byKey.set(key, item);
+          buckets.push(item);
+        }
+        item.count += c.count;
+        if (c.week > item.lastWeek) item.lastWeek = c.week;
+      }
+
+      const unit = escHtml(this.options.unit || 'order');
+      this.monthlyBuckets = buckets;
+      this.monthlySection.innerHTML = `
+        <div class="skyline-monthly-head">
+          <span class="skyline-monthly-title">Ringkasan per Bulan</span>
+          <span class="skyline-monthly-note">Ketuk bulan untuk geser tabel</span>
+        </div>
+        <div class="skyline-monthly-grid">
+          ${buckets
+            .map((b, idx) => {
+              const hasActivity = b.count > 0;
+              return `
+                <button type="button" class="skyline-month-cell ${hasActivity ? 'has-activity' : ''}" data-month-idx="${idx}" title="${escHtml(b.label)}: ${nf.format(b.count)} ${unit}">
+                  <span class="skyline-month-name">${escHtml(b.label)}</span>
+                  <span class="skyline-month-count">${nf.format(b.count)}</span>
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
+      `;
+
+      this.monthlySection.querySelectorAll('.skyline-month-cell').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = Number(btn.getAttribute('data-month-idx'));
+          const b = this.monthlyBuckets && this.monthlyBuckets[idx];
+          if (!b) return;
+          this.monthlySection.querySelectorAll('.skyline-month-cell').forEach((el) => el.classList.remove('active'));
+          btn.classList.add('active');
+          this.scrollToWeek(b.firstWeek);
+        });
+      });
+    }
+
+    scrollToWeek(week) {
+      if (!this.stageScroll || !this.weeks) return;
+      const ratio = Math.max(0, Math.min(1, week / Math.max(1, this.weeks)));
+      const targetX = Math.max(0, Math.round(ratio * this.W - 20));
+      if (typeof this.stageScroll.scrollTo === 'function') {
+        this.stageScroll.scrollTo({ left: targetX, behavior: 'smooth' });
+      } else {
+        this.stageScroll.scrollLeft = targetX;
+      }
     }
 
     renderStatCards(stats, nf, dfy) {
@@ -664,16 +759,20 @@
         this.enter();
       }
 
-      // Resize Observer
+      // Resize Observer (observe scroll wrapper so mobile rotation/container resize always recalculates)
+      const observeTarget = this.stageScroll || this.stageOuter || this.stage;
       this.lastViewportMobile = isMobileViewport();
+      this.lastScrollW = Math.round(observeTarget.clientWidth || 0);
       const ro = new ResizeObserver(() => {
         const mobileNow = isMobileViewport();
-        if (mobileNow !== this.lastViewportMobile || Math.round(this.stage.clientWidth) !== this.W) {
+        const curScrollW = Math.round((this.stageScroll || this.stageOuter || this.stage).clientWidth || 0);
+        if (mobileNow !== this.lastViewportMobile || curScrollW !== this.lastScrollW) {
           this.lastViewportMobile = mobileNow;
           this.relayout();
         }
       });
-      ro.observe(this.stage);
+      ro.observe(observeTarget);
+      this.updateTapReadout();
     }
 
     enter() {
@@ -709,11 +808,19 @@
       this.months = m.months;
       const wf = new Intl.DateTimeFormat(this.options.locale, { weekday: 'short', timeZone: 'UTC' });
       this.weekdayRows = [];
+      this.allWeekdayRows = [];
       for (let d = 0; d < 7 && d < this.n; d++) {
         const dow = new Date(dayMs(m.cells[d].date)).getUTCDay();
+        const label = wf.format(dayMs(m.cells[d].date));
+        this.allWeekdayRows.push({ day: d, label });
         if (dow === 1 || dow === 3 || dow === 5) {
-          this.weekdayRows.push({ day: d, label: wf.format(dayMs(m.cells[d].date)) });
+          this.weekdayRows.push({ day: d, label });
         }
+      }
+      if (this.weekdayRail) {
+        this.weekdayRail.innerHTML = this.allWeekdayRows
+          .map((r) => `<span class="skyline-rail-label" data-day="${r.day}">${escHtml(r.label)}</span>`)
+          .join('');
       }
       if (this.hovered >= this.n) this.hovered = -1;
       if (this.pinned >= this.n) this.pinned = -1;
@@ -721,16 +828,16 @@
 
     retheme() {
       const cs = getComputedStyle(this.mountEl);
-      this.fg = toRGB(cs.color, [23, 23, 23]) || [23, 23, 23];
+      this.fg = toRGB(cs.color, [20, 30, 25]) || [20, 30, 25];
       const b = toRGB(cs.backgroundColor, null);
       this.bg = b || (luminance(this.fg) > 0.5 ? [10, 10, 10] : [255, 255, 255]);
       this.isDark = luminance(this.bg) < 0.45;
       this.font = isMobileViewport()
-        ? '500 11px Plus Jakarta Sans, sans-serif'
-        : '400 10px Plus Jakarta Sans, sans-serif';
+        ? '600 11px Manrope, Plus Jakarta Sans, sans-serif'
+        : '500 10px Manrope, Plus Jakarta Sans, sans-serif';
 
       const pal = resolvePalette(this.options.palette, this.isDark);
-      const empty = mixRGB(this.bg, this.fg, this.isDark ? 0.11 : 0.075);
+      const empty = this.isDark ? mixRGB(this.bg, this.fg, 0.14) : [235, 232, 224];
       const all = [empty, ...pal.map((c) => toRGB(c, this.fg) || this.fg)];
       for (let k = 0; k < 5; k++) {
         for (let ch = 0; ch < 3; ch++) {
@@ -807,10 +914,17 @@
         this.stage.style.width = '';
         this.stage.style.overflow = '';
       }
-      const outerW = this.stageOuter ? Math.round(this.stageOuter.clientWidth) : 0;
+      if (this.weekdayRail) {
+        this.weekdayRail.style.display = mobile ? 'block' : 'none';
+      }
+      const scrollHost = this.stageScroll || this.stageOuter;
+      const scrollW = scrollHost ? Math.round(scrollHost.clientWidth) : 0;
+      const railW = mobile && this.weekdayRail ? (this.weekdayRail.offsetWidth || 36) : 0;
+      const outerW = scrollW > railW ? scrollW - railW : scrollW;
       const stageW = Math.round(this.stage.clientWidth);
-      const baseW = outerW || stageW;
+      const baseW = mobile ? (outerW || stageW) : (stageW || outerW);
       if (!baseW || !this.n) return;
+      this.lastScrollW = scrollW;
       if (mobile) {
         this.currentView = '2d';
         this.target = 0;
@@ -832,17 +946,18 @@
         this.subheading.textContent = this.options.subheadingDesktop;
       }
 
-      const minMobileCanvasW = Math.max(820, (this.weeks || 53) * 15 + this.labelW);
-      this.W = mobile ? Math.max(baseW, minMobileCanvasW) : stageW || baseW;
-      this.gutter = this.W < 520 ? 0 : this.labelW;
+      const minMobileCanvasW = Math.max(930, (this.weeks || 53) * 17 + 16);
+      this.W = mobile ? Math.max(baseW, minMobileCanvasW) : (stageW || baseW);
+      this.gutter = mobile ? 6 : (this.W < 520 ? 0 : this.labelW);
       this.dpr = Math.min(2, window.devicePixelRatio || 1);
 
       this.stage.style.width = mobile ? `${this.W}px` : '';
       this.stage.style.overflow = mobile ? 'visible' : '';
       this.canvas.style.touchAction = mobile ? 'pan-x pan-y' : 'pan-y';
 
+      const headerH = mobile ? 26 : 24;
       const b2 = this.extent(camera(0), 0, true);
-      this.H2 = 24 + 4 + ((b2.maxy - b2.miny) / (b2.maxx - b2.minx)) * (this.W - this.gutter - 4);
+      this.H2 = headerH + 4 + ((b2.maxy - b2.miny) / (b2.maxx - b2.minx)) * (this.W - this.gutter - 4);
       const b3 = this.extent(camera(1), 1, true);
       const natural = ((b3.maxy - b3.miny) / (b3.maxx - b3.minx)) * (this.W - 40) + 40;
       this.H3 = Math.max(Math.min(natural, this.W * 0.72, 620), Math.min(natural, 240));
@@ -856,8 +971,8 @@
 
       this.updateCornerStatsVisibility();
       this.draw();
-      if (mobile && !this.mobileScrollSynced && this.stageOuter && this.stageOuter.scrollWidth > this.stageOuter.clientWidth) {
-        this.stageOuter.scrollLeft = this.stageOuter.scrollWidth;
+      if (mobile && !this.mobileScrollSynced && this.stageScroll && this.stageScroll.scrollWidth > this.stageScroll.clientWidth) {
+        this.stageScroll.scrollLeft = this.stageScroll.scrollWidth;
         this.mobileScrollSynced = true;
       } else if (!mobile) {
         this.mobileScrollSynced = false;
@@ -866,11 +981,13 @@
 
     draw() {
       if (!this.W || !this.n) return;
+      const mobile = isMobileViewport();
       const e = easeInOutCubic(this.t);
       const cam = camera(e, this.yaw, this.elev);
       const Hc = lerp(this.H2, this.H3, e);
       if (Math.abs(Hc - this.lastH) > 0.2) {
         this.stage.style.height = Hc.toFixed(1) + 'px';
+        if (this.weekdayRail) this.weekdayRail.style.height = Hc.toFixed(1) + 'px';
         this.lastH = Hc;
       }
       for (let i = 0; i < this.n; i++) {
@@ -879,7 +996,8 @@
       const b = this.extent(cam, e, false);
       const pad = lerp(2, 20, e);
       const left = pad + this.gutter * (1 - e);
-      const top = pad + 20 * (1 - e);
+      const headerH = mobile ? 26 : 24;
+      const top = pad + headerH * (1 - e);
       const aw = this.W - left - pad;
       const ah = Hc - top - pad;
       const bw = Math.max(1e-6, b.maxx - b.minx);
@@ -902,12 +1020,29 @@
 
       const w = lerp(0.78, 0.9, e);
       const off = (1 - w) / 2;
-      const radius = lerp(0.17, 0.03, e) * s;
-      const outline = (1 - e) * 0.07;
+      const radius = lerp(0.18, 0.03, e) * s;
+      const outline = (1 - e) * 0.14;
       const lift = 0.7 * e;
       const ex = this.col[0];
       const ey = this.col[1];
       const ez = this.col[2];
+
+      // Subtle vertical month separators in 2D mobile mode for table readability
+      if (e < 0.05 && mobile && this.months.length) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(20, 30, 25, 0.08)';
+        ctx.lineWidth = 1;
+        const yTop = py(0, 0.05, 0);
+        const yBot = py(0, 6.95, 0);
+        for (let mi = 1; mi < this.months.length; mi++) {
+          const mx = Math.round(px(this.months[mi].week, 0)) + 0.5;
+          ctx.beginPath();
+          ctx.moveTo(mx, yTop);
+          ctx.lineTo(mx, yBot);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
 
       for (let k = 0; k < this.n; k++) {
         const i = this.order[k];
@@ -1003,7 +1138,7 @@
       }
 
       // Labels: month headers and weekday names
-      const muted = mixRGB(this.bg, this.fg, 0.55);
+      const muted = mixRGB(this.bg, this.fg, mobile ? 0.68 : 0.55);
       ctx.font = this.font;
       const a2 = 1 - smoothstep(0, 0.4, e);
       const a3 = smoothstep(0.62, 1, e);
@@ -1012,20 +1147,32 @@
         ctx.textAlign = 'left';
         ctx.textBaseline = 'bottom';
         let edge = -Infinity;
-        for (const m of this.months) {
-          const x = px(m.week + off, -0.3);
+        for (let mi = 0; mi < this.months.length; mi++) {
+          const m = this.months[mi];
           const tw = ctx.measureText(m.label).width;
+          let x = px(m.week + off, -0.3);
+          if (mi === this.months.length - 1 && x + tw > this.W - 2) {
+            x = this.W - tw - 2;
+          }
           if (x < edge || x + tw > this.W) continue;
-          ctx.fillText(m.label, x, py(m.week + off, -0.3, 0) - 3);
+          const labelY = Math.max(13, py(m.week + off, 0.11, 0) - 6);
+          ctx.fillText(m.label, x, labelY);
           edge = x + tw + 6;
         }
-        ctx.textAlign = 'right';
-        ctx.textBaseline = 'middle';
-        if (this.gutter > 0) {
+        if (!mobile && this.gutter > 0) {
+          ctx.textAlign = 'right';
+          ctx.textBaseline = 'middle';
           for (const r of this.weekdayRows) {
             ctx.fillText(r.label, px(0, r.day + 0.5) - 6, py(0, r.day + 0.5, 0));
           }
         }
+      }
+      if (mobile && this.weekdayRail && e < 0.05) {
+        this.weekdayRail.querySelectorAll('.skyline-rail-label').forEach((el) => {
+          const d = Number(el.getAttribute('data-day'));
+          const cy = py(0, d + 0.5, 0);
+          el.style.top = cy.toFixed(1) + 'px';
+        });
       }
       if (a3 > 0.004) {
         ctx.fillStyle = 'rgba(' + Math.round(muted[0]) + ',' + Math.round(muted[1]) + ',' + Math.round(muted[2]) + ',' + a3.toFixed(3) + ')';
@@ -1040,7 +1187,7 @@
         }
       }
 
-      // Position Tooltip
+      // Position Tooltip (auto-flips below cell when near top edge so it never clips)
       if (this.activeIdx >= 0 && this.activeIdx < this.n) {
         const i = this.activeIdx;
         const z = this.zs[i] + this.hover[i] * lift;
@@ -1050,12 +1197,23 @@
           py(this.wk[i] + off + w, this.dy[i] + off, z),
           py(this.wk[i] + off, this.dy[i] + off + w, z)
         );
+        const by = Math.max(
+          py(this.wk[i] + off, this.dy[i] + off + w, z),
+          py(this.wk[i] + off + w, this.dy[i] + off + w, z)
+        );
         const half = this.tipW / 2;
-        const scrollHost = this.stageOuter || this.stage;
-        const viewLeft = scrollHost.scrollLeft || 0;
-        const viewW = scrollHost.clientWidth || this.W;
+        const scrollHost = this.stageScroll || this.stageOuter || this.stage;
+        const railW = mobile && this.weekdayRail ? (this.weekdayRail.offsetWidth || 36) : 0;
+        const viewLeft = Math.max(0, (scrollHost.scrollLeft || 0) - railW);
+        const viewW = Math.max(120, (scrollHost.clientWidth || this.W) - railW);
         const cx = Math.min(viewLeft + viewW - half - 4, Math.max(viewLeft + half + 4, tx));
-        this.tooltip.style.transform = `translate(${(cx - half).toFixed(1)}px, ${(ty - 10).toFixed(1)}px) translateY(-100%)`;
+        const flipBelow = ty < 46;
+        this.tooltip.classList.toggle('flip-below', flipBelow);
+        if (flipBelow) {
+          this.tooltip.style.transform = `translate(${(cx - half).toFixed(1)}px, ${(by + 8).toFixed(1)}px)`;
+        } else {
+          this.tooltip.style.transform = `translate(${(cx - half).toFixed(1)}px, ${(ty - 8).toFixed(1)}px) translateY(-100%)`;
+        }
         this.tooltip.style.setProperty('--arrow', `${(tx - cx + half).toFixed(1)}px`);
       }
     }
@@ -1136,13 +1294,37 @@
           timeZone: 'UTC',
         });
         const dateStr = dfy.format(dayMs(c.date));
-        this.tipContent.innerHTML = `<strong>${count ? `${count} ${this.options.unit}` : 'Tidak ada aktivitas'}</strong> · ${dateStr}`;
+        const unitStr = escHtml(this.options.unit || 'order');
+        this.tipContent.innerHTML = `<strong>${count ? `${count} ${unitStr}` : 'Tidak ada aktivitas'}</strong> · ${escHtml(dateStr)}`;
         this.tooltip.classList.add('visible');
         this.tipW = this.tooltip.offsetWidth;
       } else {
         this.tooltip.classList.remove('visible');
+        this.tooltip.classList.remove('flip-below');
       }
+      this.updateTapReadout();
       this.kick();
+    }
+
+    updateTapReadout() {
+      if (!this.tapReadout) return;
+      if (this.activeIdx >= 0 && this.model && this.model.cells[this.activeIdx]) {
+        const c = this.model.cells[this.activeIdx];
+        const dfy = new Intl.DateTimeFormat(this.options.locale, {
+          weekday: 'short',
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+          timeZone: 'UTC',
+        });
+        const dateStr = dfy.format(dayMs(c.date));
+        const unitStr = escHtml(this.options.unit || 'order');
+        this.tapReadout.classList.add('has-selection');
+        this.tapReadout.innerHTML = `<span class="skyline-tap-dot ${c.count > 0 ? 'active' : ''}"></span><span><strong>${c.count ? `${c.count} ${unitStr} dikerjakan` : 'Belum ada aktivitas'}</strong> · ${escHtml(dateStr)}</span>`;
+      } else {
+        this.tapReadout.classList.remove('has-selection');
+        this.tapReadout.innerHTML = '<span class="skyline-tap-dot"></span><span>Ketuk kotak tanggal pada tabel untuk melihat detail harian</span>';
+      }
     }
 
     hit(x, y) {

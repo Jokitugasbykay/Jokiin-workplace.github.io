@@ -4069,10 +4069,29 @@ body:has(#modal-order-detail.open) {
 .skyline-stage-outer {
   position: relative;
   border-radius: 14px;
-  border: 1px solid var(--border-light);
-  background: #FAFCFE;
+  border: 1px solid #E6E2D8;
+  background: #FAF9F5;
   padding: 14px 16px;
   overflow: hidden;
+}
+
+.skyline-stage-viewport {
+  position: relative;
+}
+
+.skyline-stage-scroll {
+  position: relative;
+  width: 100%;
+  overflow: visible;
+}
+
+.skyline-weekday-rail {
+  display: none;
+}
+
+.skyline-tap-readout,
+.skyline-monthly-section {
+  display: none;
 }
 
 .skyline-stage {
@@ -4214,6 +4233,13 @@ body:has(#modal-order-detail.open) {
   border-top: 5px solid #111827;
 }
 
+.skyline-tooltip.flip-below .skyline-tip-arrow {
+  top: auto;
+  bottom: 100%;
+  border-top: none;
+  border-bottom: 5px solid #111827;
+}
+
 /* Footer & Legend */
 .skyline-footer {
   display: flex;
@@ -4312,18 +4338,192 @@ body:has(#modal-order-detail.open) {
   }
 
   .skyline-stage-outer {
+    overflow: visible;
+    padding: 12px;
+    max-width: 100%;
+  }
+
+  .skyline-stage-viewport {
+    position: relative;
+    border-radius: 10px;
+    border: 1px solid #E6E2D8;
+    background: #FFFFFF;
+    overflow: hidden;
+  }
+
+  .skyline-stage-scroll {
+    display: flex;
+    align-items: flex-start;
+    width: 100%;
     overflow-x: auto;
     overflow-y: hidden;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
-    padding: 14px;
-    max-width: 100%;
+    padding: 8px 10px 8px 0;
+    scrollbar-width: thin;
+    scrollbar-color: #CFCAC0 transparent;
   }
 
-  .skyline-stage,
+  .skyline-stage-scroll::-webkit-scrollbar {
+    height: 4px;
+  }
+
+  .skyline-stage-scroll::-webkit-scrollbar-thumb {
+    background: #CFCAC0;
+    border-radius: 999px;
+  }
+
+  .skyline-stage-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .skyline-weekday-rail {
+    display: block;
+    position: sticky;
+    left: 0;
+    z-index: 4;
+    flex: 0 0 36px;
+    width: 36px;
+    background: #FFFFFF;
+    border-right: 1px solid #EFECE6;
+    user-select: none;
+  }
+
+  .skyline-rail-label {
+    position: absolute;
+    left: 2px;
+    right: 6px;
+    transform: translateY(-50%);
+    text-align: right;
+    font-size: 10px;
+    font-weight: 600;
+    line-height: 1;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+  }
+
+  .skyline-stage {
+    flex: 0 0 auto;
+    min-width: 930px;
+    overflow: visible;
+    border-radius: 0;
+  }
+
+  .skyline-tap-readout {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: #FFFFFF;
+    border: 1px solid #EFECE6;
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--ink-secondary);
+  }
+
+  .skyline-tap-readout.has-selection {
+    background: #F4FAF6;
+    border-color: #C7DFD0;
+    color: var(--ink-primary);
+  }
+
+  .skyline-tap-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: #CFCAC0;
+    flex-shrink: 0;
+  }
+
+  .skyline-tap-dot.active {
+    background: var(--accent-emerald);
+  }
+
+  .skyline-monthly-section {
+    display: block;
+    margin-top: 14px;
+  }
+
+  .skyline-monthly-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .skyline-monthly-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  .skyline-monthly-note {
+    font-size: 11px;
+    color: var(--ink-muted);
+  }
+
+  .skyline-monthly-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid #EFECE6;
+    border-left: 1px solid #EFECE6;
+    border-radius: 10px;
+    background: #FAF9F5;
+    overflow: hidden;
+  }
+
+  .skyline-month-cell {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    min-height: 42px;
+    padding: 8px 10px;
+    border: none;
+    border-right: 1px solid #EFECE6;
+    border-bottom: 1px solid #EFECE6;
+    background: #FFFFFF;
+    cursor: pointer;
+    font-family: inherit;
+    text-align: left;
+  }
+
+  .skyline-month-cell.active {
+    background: #F4FAF6;
+    box-shadow: inset 0 0 0 1.5px var(--accent-emerald);
+  }
+
+  .skyline-month-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    white-space: nowrap;
+  }
+
+  .skyline-month-count {
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #8A867D;
+  }
+
+  .skyline-month-cell.has-activity .skyline-month-name {
+    color: var(--ink-primary);
+  }
+
+  .skyline-month-cell.has-activity .skyline-month-count {
+    color: var(--accent-emerald);
+    background: #E8F3EC;
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+
   .skyline-2d-grid,
   #skyline-2d-svg {
-    min-width: 680px;
+    min-width: 930px;
     overflow: visible;
   }
 
