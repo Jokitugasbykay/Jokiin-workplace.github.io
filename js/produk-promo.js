@@ -79,7 +79,16 @@
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeCatalogUrl(url) {
+    try {
+      const parsed = new URL(String(url || '').trim());
+      if (parsed.protocol === 'https:' || parsed.protocol === 'http:') return parsed.href;
+    } catch (_) {}
+    return DEFAULT_CATALOG_URL;
   }
 
   function slugify(text) {
@@ -93,7 +102,7 @@
 
   function getCurrentRole() {
     const admin = window.state?.admin;
-    if (!admin) return 'admin';
+    if (!admin) return '';
     if (admin.workplace_role === 'worker' || admin.role === 'worker') return 'worker';
     return 'admin';
   }
@@ -206,13 +215,19 @@
       .cat-cd-box b { font-size:18px; font-weight:800; color:#ffd54a; line-height:1.1; font-variant-numeric:tabular-nums; }
       .cat-cd-box small { font-size:10px; font-weight:700; color:#cbd5e1; text-transform:uppercase; letter-spacing:.05em; }
       .cat-cd-controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; flex:1; min-width:240px; justify-content:flex-end; }
-      .cat-preset-btn { min-height:36px; padding:0 10px; border-radius:8px; border:1px solid #d9b64f; background:#fffbeb; color:#78350f; font:700 12px "Plus Jakarta Sans",sans-serif; cursor:pointer; }
-      .cat-preset-btn:hover { background:#fef3c7; }
-      .cat-btn { min-height:44px; padding:0 18px; border-radius:12px; border:1px solid #cfd6e0; background:#fff; color:#1b2430; font:600 13px "Plus Jakarta Sans",sans-serif; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; }
-      .cat-btn.p { background:#3b4ba8; border-color:#3b4ba8; color:#fff; }
-      .cat-btn.y { background:#f59e0b; border-color:#f59e0b; color:#2b1a00; }
-      .cat-btn.danger { background:#fff1f2; border-color:#fecdd3; color:#be123c; }
-      .cat-btn:disabled { opacity:.55; cursor:not-allowed; }
+      .cat-preset-btn { min-height:36px; padding:0 12px; border-radius:8px; border:1px solid #E5D4A1; background:#FBF4E4; color:#78350f; font:700 12px inherit; cursor:pointer; transition:background-color .18s ease, transform .18s ease; }
+      .cat-preset-btn:hover:not(:disabled) { background:#F6E8C6; transform:translateY(-1px); }
+      .cat-btn { min-height:40px; padding:0 16px; border-radius:10px; border:1px solid var(--border, #DCD9D0); background:#fff; color:var(--ink, #141F1A); font:600 13px inherit; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:8px; transition:background-color .18s ease, border-color .18s ease, transform .2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .2s ease; }
+      .cat-btn:hover:not(:disabled) { background:#F4F2EC; border-color:#C3BEB3; transform:translateY(-1px); }
+      .cat-btn:active:not(:disabled) { transform:scale(0.985); }
+      .cat-btn:focus-visible, .cat-preset-btn:focus-visible { outline:2px solid #146C43; outline-offset:2px; }
+      .cat-btn.p { background:#146C43; border-color:#146C43; color:#fff; }
+      .cat-btn.p:hover:not(:disabled) { background:#0F5635; border-color:#0F5635; box-shadow:0 8px 18px -6px rgba(20, 108, 67, 0.35); }
+      .cat-btn.y { background:#FBF4E4; border-color:#E5D4A1; color:#78350f; }
+      .cat-btn.y:hover:not(:disabled) { background:#F6E8C6; border-color:#D9C07C; }
+      .cat-btn.danger { background:#FDEEEF; border-color:#F5C2C7; color:#B93842; }
+      .cat-btn.danger:hover:not(:disabled) { background:#FADBD8; border-color:#EC9FA7; }
+      .cat-btn:disabled, .cat-preset-btn:disabled { opacity:.55; cursor:not-allowed; transform:none; box-shadow:none; }
       .cat-g2 { display:grid; grid-template-columns:1.3fr 1fr; gap:20px; align-items:start; }
       .cat-table { width:100%; border-collapse:collapse; font-size:13px; }
       .cat-table th { text-align:left; color:#6b7785; font-size:11px; letter-spacing:.06em; padding:8px 6px; border-bottom:1px solid #e3e8ee; }
@@ -374,7 +389,7 @@
         <div class="cat-ln">
           <div>
             <b>Situs tujuan</b>
-            <p style="font-size:12px;color:#6b7785"><a href="${escapeStr(catalogState.catalogUrl)}" target="_blank" rel="noopener" style="color:#3b4ba8;text-decoration:none;font-weight:600;">${escapeStr(catalogState.catalogUrl)}</a></p>
+            <p style="font-size:12px;color:#6b7785"><a href="${escapeStr(safeCatalogUrl(catalogState.catalogUrl))}" target="_blank" rel="noopener" style="color:#3b4ba8;text-decoration:none;font-weight:600;">${escapeStr(safeCatalogUrl(catalogState.catalogUrl))}</a></p>
           </div>
         </div>
         <div style="margin-top:4px;">
@@ -454,7 +469,7 @@
     if (mount) {
       const sel = getSelectedProduct();
       const role = getCurrentRole();
-      const isWorker = role === 'worker';
+      const isWorker = role !== 'admin';
       const hargaAkhir = Math.round((sel.harga_dasar || 0) * (1 - (sel.diskon_persen || 0) / 100));
 
       const tableRowsHtml = catalogState.products.map(p => {
@@ -464,7 +479,7 @@
         // Tampilan kuota/stok: Untuk jasa adalah "Tidak terbatas", untuk promo terbatas (Gemini Pro) adalah slot
         let stockCellHtml = '';
         if (p.is_limited_edition) {
-          stockCellHtml = `<span style="font-weight:700;color:#b45309;background:#fef3c7;padding:3px 8px;border-radius:6px;font-size:12px;">${p.stok || 13} Slot</span>`;
+          stockCellHtml = `<span style="font-weight:700;color:#b45309;background:#fef3c7;padding:3px 8px;border-radius:6px;font-size:12px;">${escapeStr(p.stok || 13)} Slot</span>`;
         } else if (!p.stok || p.stok === 'Tidak terbatas' || p.stok === '-') {
           stockCellHtml = `<span style="color:#0e8a5c;font-weight:600;font-size:12px;">Tidak terbatas</span>`;
         } else {
@@ -498,7 +513,7 @@
       const mobileRowsHtml = catalogState.products.map(p => {
         const finalPrice = Math.round((p.harga_dasar || 0) * (1 - (p.diskon_persen || 0) / 100));
         const isSelected = p.id === sel.id;
-        const kuotaText = p.is_limited_edition ? `Slot: ${p.stok || 13}` : 'Tidak terbatas';
+        const kuotaText = p.is_limited_edition ? `Slot: ${escapeStr(p.stok || 13)}` : 'Tidak terbatas';
 
         return `
           <div class="cat-ln ${isSelected ? 'selected-row' : ''}" style="min-height:56px;cursor:pointer;padding:12px 10px;border-bottom:1px solid #f1f5f9;" data-select-product="${escapeStr(p.id)}">
@@ -1092,7 +1107,7 @@
     const previewBtn = mount.querySelector('#cat-btn-preview-catalog');
     if (previewBtn) {
       previewBtn.addEventListener('click', () => {
-        window.open(catalogState.catalogUrl || DEFAULT_CATALOG_URL, '_blank', 'noopener');
+        window.open(safeCatalogUrl(catalogState.catalogUrl), '_blank', 'noopener');
       });
     }
 

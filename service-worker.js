@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jokiin-admin-v52';
+const CACHE_NAME = 'jokiin-admin-v61';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -8,6 +8,7 @@ const ASSETS_TO_CACHE = [
   './js/monthly-cashflow.js',
   './js/operational-fund.js',
   './js/produk-promo.js',
+  './js/contribution-skyline.js',
   './assets/apple-touch-icon.png',
   './assets/icon-512.png',
   './assets/logo-jokiin.png',
@@ -50,7 +51,7 @@ self.addEventListener('fetch', event => {
     }
     return response;
   }).catch(async () => {
-    const cached = await caches.match(event.request);
+    const cached = await caches.match(event.request, { ignoreSearch: true });
     if (cached) return cached;
     if (event.request.mode === 'navigate') {
       const home = await caches.match('./index.html');

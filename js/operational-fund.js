@@ -608,7 +608,7 @@
                   <span style="display: block; font-size: 10px; color: var(--ink-secondary);">${isPaid ? 'Sudah Dibayar' : 'Menunggu Konfirmasi'}</span>
                 </div>
                 ${!isPaid ? `
-                  <button class="btn-primary btn-confirm-pay-bonus" data-id="${b.id}" style="height: 28px; padding: 0 8px; font-size: 11px; font-weight: 700;">
+                  <button class="btn-primary btn-confirm-pay-bonus" data-id="${b.id}" style="width: auto; height: 30px; padding: 0 12px; font-size: 11px; font-weight: 700;">
                     Bayar
                   </button>
                 ` : ''}
@@ -726,7 +726,7 @@
             ${formatRupiah(totalVal)}
           </td>
           <td style="padding: 10px 8px; text-align: center;">
-            <button class="btn-primary btn-quick-reseller-sell" data-id="${item.id}" ${isOut ? 'disabled' : ''} style="height: 30px; padding: 0 10px; font-size: 11px; font-weight: 700; background: #10B981; border-color: #10B981; ${isOut ? 'opacity: 0.5; cursor: not-allowed;' : ''}">
+            <button class="btn-primary btn-quick-reseller-sell" data-id="${item.id}" ${isOut ? 'disabled' : ''} style="width: auto; height: 30px; padding: 0 12px; font-size: 11px; font-weight: 700;">
               Jual
             </button>
           </td>

@@ -295,7 +295,12 @@ function showAppShell() {
   // Initialize active tab and bottom nav pill
   const urlTab = new URLSearchParams(window.location.search).get('tab');
   const validTabs = ['home', 'orders', 'services', 'payments', 'reviews', 'products', 'integration', 'task-files', 'performance', 'keuangan', 'operational', 'users', 'invoice', 'violations', 'withdrawals'];
-  const initialTab = (urlTab && validTabs.includes(urlTab)) ? urlTab : (state.activeTab || 'home');
+  let initialTab = (urlTab && validTabs.includes(urlTab)) ? urlTab : (state.activeTab || 'home');
+  if (initialTab === 'operational') initialTab = 'keuangan';
+  if ((['withdrawals', 'performance', 'keuangan', 'users'].includes(initialTab) && !(isSupervisor || isFounderUser)) ||
+      (initialTab === 'violations' && !isFounderUser)) {
+    initialTab = 'home';
+  }
   switchTab(initialTab);
   syncPushSubscription().catch(error => setPushStatus(error.message || 'Gagal menyinkronkan notifikasi. Coba lagi.'));
 }
@@ -651,12 +656,36 @@ function switchTab(tabName, forcedDirection = null) {
   if (tabName === 'operational') tabName = 'keuangan';
   if (tabName === 'violations' && !isFounder(state.admin)) return;
   const isSupervisorOrFounder = isOrderSupervisor(state.admin) || isFounder(state.admin);
-  if (['withdrawals', 'performance', 'keuangan'].includes(tabName) && !isSupervisorOrFounder) return;
+  if (['withdrawals', 'performance', 'keuangan', 'users'].includes(tabName) && !isSupervisorOrFounder) return;
   activePageTransition?.();
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const previous = document.getElementById('view-' + state.activeTab);
   const content = document.getElementById('main-content');
   if (reduced || state.activeTab === tabName || !previous?.animate) return performSwitchTab(tabName, forcedDirection);
+  const isDesktop = (window.innerWidth || 0) >= 1024;
+  if (isDesktop) {
+    if (restoringActivity) {
+      return performSwitchTab(tabName, null);
+    }
+    let cancelled = false;
+    const exit = previous.animate(
+      [{ opacity: 1, transform: 'translate3d(0, 0, 0)' }, { opacity: 0, transform: 'translate3d(0, -4px, 0)' }],
+      { duration: 120, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+    );
+    const cleanup = () => {
+      cancelled = true;
+      exit.cancel();
+      if (activePageTransition === cleanup) activePageTransition = null;
+    };
+    activePageTransition = cleanup;
+    exit.finished.then(() => {
+      if (cancelled) return;
+      exit.cancel();
+      if (activePageTransition === cleanup) activePageTransition = null;
+      performSwitchTab(tabName, null);
+    }, () => {});
+    return;
+  }
   const direction = forcedDirection || (BOTTOM_TABS.indexOf(tabName) >= BOTTOM_TABS.indexOf(state.activeTab) ? 'right' : 'left');
   const sign = direction === 'left' ? -1 : 1;
   const outgoing = previous.cloneNode(true);
@@ -672,9 +701,14 @@ function switchTab(tabName, forcedDirection = null) {
   performSwitchTab(tabName, direction);
   const incoming = document.getElementById('view-' + tabName);
   content.append(outgoing);
-  const options = { duration: 420, easing: 'cubic-bezier(.22, .8, .25, 1)', fill: 'both' };
-  const exit = outgoing.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(' + (-sign * 100) + '%)' }], options);
-  const enter = incoming.animate([{ transform: 'translateX(' + (sign * 100) + '%)' }, { transform: 'translateX(0)' }], options);
+  const exit = outgoing.animate(
+    [{ transform: 'translateX(0)' }, { transform: 'translateX(' + (-sign * 100) + '%)' }],
+    { duration: 420, easing: 'cubic-bezier(.22, .8, .25, 1)', fill: 'both' }
+  );
+  const enter = incoming.animate(
+    [{ transform: 'translateX(' + (sign * 100) + '%)' }, { transform: 'translateX(0)' }],
+    { duration: 420, easing: 'cubic-bezier(.22, .8, .25, 1)', fill: 'both' }
+  );
   const cleanup = () => {
     incoming.classList.remove('slide-right', 'slide-left', 'fade-in');
     exit.cancel(); enter.cancel(); outgoing.remove();
@@ -689,7 +723,7 @@ function performSwitchTab(tabName, forcedDirection = null) {
   if (tabName === 'operational') tabName = 'keuangan';
   if (tabName === 'violations' && !isFounder(state.admin)) return;
   const isSupervisorOrFounder = isOrderSupervisor(state.admin) || isFounder(state.admin);
-  if (['withdrawals', 'performance', 'keuangan'].includes(tabName) && !isSupervisorOrFounder) return;
+  if (['withdrawals', 'performance', 'keuangan', 'users'].includes(tabName) && !isSupervisorOrFounder) return;
   rememberActivity();
   const prevTab = state.activeTab;
   let direction = forcedDirection;
@@ -750,6 +784,7 @@ function performSwitchTab(tabName, forcedDirection = null) {
   const activeView = document.getElementById(`view-${tabName}`);
   if (activeView) {
     activeView.style.display = 'block';
+    void activeView.offsetWidth;
     if (direction) {
       activeView.classList.add(direction === 'left' ? 'slide-left' : 'slide-right');
     } else {
@@ -766,8 +801,8 @@ function performSwitchTab(tabName, forcedDirection = null) {
     searchInput.placeholder = `Cari ${tabName}...`;
   }
 
-  // Scroll to top
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // Scroll to top cleanly without fighting desktop tab float-in
+  window.scrollTo?.({ top: 0, behavior: (window.innerWidth || 0) >= 1024 ? 'auto' : 'smooth' });
 
   renderActiveTab();
 }
@@ -995,9 +1030,9 @@ function renderOrderTypeBadge(order) {
   const code = String(order?.order_code || '');
   const isSpesial = code.startsWith('SPCL') || order?.tipe === 'SPESIAL';
   if (isSpesial) {
-    return '<span style="display:inline-block;background:#fff8e6;color:#92400e;border:1px solid #f59e0b;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;margin-left:6px;vertical-align:middle;">SPESIAL</span>';
+    return '<span class="odc-type-badge spesial" style="margin-left:6px;vertical-align:middle;">SPESIAL</span>';
   }
-  return '<span style="display:inline-block;background:#eef2ff;color:#3b4ba8;border:1px solid #c7d2fe;padding:2px 8px;border-radius:999px;font-size:10px;font-weight:800;margin-left:6px;vertical-align:middle;">REGULER</span>';
+  return '<span class="odc-type-badge" style="margin-left:6px;vertical-align:middle;">REGULER</span>';
 }
 
 function checkoutPaymentBadge(order) {
@@ -3164,19 +3199,27 @@ function setupEventListeners() {
     document.getElementById('btn-open-drawer').focus();
   });
   document.addEventListener('keydown', e => {
-    const detail = document.getElementById('modal-order-detail');
-    if (detail.classList.contains('open')) {
-      if (e.key === 'Escape') { e.preventDefault(); closeModal('modal-order-detail'); return; }
-      if (e.key === 'Tab') {
-        const controls = [...detail.querySelectorAll('button:not([disabled]),a[href],input:not([disabled])')].filter(el => el.getClientRects().length);
-        const first = controls[0], last = controls[controls.length - 1];
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+    if (e.key === 'Escape') {
+      const openModals = [...document.querySelectorAll('.modal-overlay.open')];
+      if (openModals.length > 0) {
+        e.preventDefault();
+        const topModal = openModals[openModals.length - 1];
+        if (topModal.id) closeModal(topModal.id);
+        else topModal.classList.remove('open');
+        return;
+      }
+      if (document.getElementById('drawer-panel')?.classList.contains('open')) {
+        closeDrawer();
+        document.getElementById('btn-open-drawer')?.focus();
+        return;
       }
     }
-    if (e.key === 'Escape' && document.getElementById('drawer-panel').classList.contains('open')) {
-      closeDrawer();
-      document.getElementById('btn-open-drawer').focus();
+    const detail = document.getElementById('modal-order-detail');
+    if (detail?.classList.contains('open') && e.key === 'Tab') {
+      const controls = [...detail.querySelectorAll('button:not([disabled]),a[href],input:not([disabled])')].filter(el => el.getClientRects().length);
+      const first = controls[0], last = controls[controls.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
     }
   });
   document.getElementById('btn-drawer-refresh')?.addEventListener('click', () => {

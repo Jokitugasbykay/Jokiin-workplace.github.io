@@ -15,12 +15,12 @@
   <link rel="apple-touch-icon" href="./assets/logo-jokiin.png">
   <link rel="icon" type="image/png" href="./assets/logo-jokiin.png">
   <link rel="manifest" href="./manifest.json">
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#F7F6F2">
 
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700&display=swap">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="./css/style.css?v=50">
+  <link rel="stylesheet" href="./css/style.css?v=60">
 
   <!-- Supabase JS Library -->
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -37,6 +37,16 @@
 
   <!-- Login View -->
   <div id="login-view" class="login-view" style="display: none;">
+    <div class="login-brand-panel" aria-hidden="true">
+      <div class="login-brand-mark">
+        <img src="./assets/logo-jokiin.png" alt="" class="login-brand-emblem">
+        <span class="login-brand-name">JOKI.IN</span>
+      </div>
+      <div class="login-brand-copy">
+        <h2 class="login-brand-headline">Kendalikan seluruh operasional dalam satu ruang.</h2>
+        <p class="login-brand-tagline">JOKI.IN Workplace Management System</p>
+      </div>
+    </div>
     <div class="login-card">
       <div class="login-header">
         <img src="./assets/logo-jokiin.png" alt="JOKI.IN" class="login-logo">
@@ -359,7 +369,7 @@
               <!-- Card 3: Dana Pengembangan/Operasional with Count-Up & Animated Sparkline -->
               <article class="ac-12__card">
                 <div class="ac-12__top">
-                  <p class="ac-12__key">Dana pengembangan/operasional</p>
+                  <p class="ac-12__key">Dana pengembangan / operasional</p>
                   <span id="perf-pill-dev" class="ac-12__pill ac-12__pill--up">10% Sistem</span>
                 </div>
                 <p class="ac-12__val">
@@ -438,7 +448,7 @@
                 <div class="keuangan-badge-row">
                   <span class="status-badge" style="background: var(--accent-blue-bg); color: var(--accent-blue); font-weight: 800; font-size: 11px; padding: 4px 10px; border-radius: 999px;">KAS SISTEM & OPERASIONAL</span>
                   <h3 class="keuangan-title">Dana Pengembangan & Operasional JOKI.IN</h3>
-                  <span id="op-realtime-badge" class="status-badge" style="background: rgba(16, 185, 129, 0.12); color: #10B981; font-weight: 700; font-size: 11px; padding: 4px 10px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px;">
+                  <span id="op-realtime-badge" class="status-badge" style="background: rgba(16, 185, 129, 0.12); color: #146C43; font-weight: 700; font-size: 11px; padding: 4px 10px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px;">
                     <span id="op-realtime-dot" class="op-pulse-dot"></span>
                     <span id="op-realtime-text">Realtime Aktif</span>
                   </span>
@@ -508,11 +518,11 @@
                 <div class="keuangan-metric-box" style="border-left: 3px solid #10B981;">
                   <div style="display: flex; justify-content: space-between; align-items: center;">
                     <span style="font-size: 11px; color: var(--ink-secondary); font-weight: 600;">Laba Bersih 12 Pesanan</span>
-                    <span class="status-badge" style="background: #E6F8F0; color: #10B981; font-size: 10px; font-weight: 700; padding: 2px 6px;">Masuk Kas Bisnis</span>
+                    <span class="status-badge" style="background: #E6F8F0; color: #146C43; font-size: 10px; font-weight: 700; padding: 2px 6px;">Masuk Kas Bisnis</span>
                   </div>
                   <div style="display: flex; align-items: baseline; gap: 4px; margin-top: 6px;">
-                    <span style="font-size: 13px; font-weight: 700; color: #10B981;">Rp</span>
-                    <strong id="op-bookkeeping-profit" style="font-size: 20px; font-weight: 800; color: #10B981; font-variant-numeric: tabular-nums;">63.600</strong>
+                    <span style="font-size: 13px; font-weight: 700; color: #146C43;">Rp</span>
+                    <strong id="op-bookkeeping-profit" style="font-size: 20px; font-weight: 800; color: #146C43; font-variant-numeric: tabular-nums;">63.600</strong>
                   </div>
                   <span style="font-size: 11px; color: var(--ink-secondary); display: block; margin-top: 6px;">12 × Rp21.300 = Rp255.600 bersih; dikurangi talangan Rp192.000. Harga jual Rp22.000 per pesanan.</span>
                 </div>
@@ -560,7 +570,7 @@
                   </div>
                 </div>
                 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                  <button id="btn-record-mayar-withdraw" class="btn-primary" style="height: 38px; padding: 0 16px; font-size: 12px; font-weight: 700; background: #8B5CF6; border-color: #8B5CF6; display: inline-flex; align-items: center; gap: 6px; border-radius: 10px;">
+                  <button id="btn-record-mayar-withdraw" class="btn-primary" style="width: auto; height: 38px; padding: 0 16px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; border-radius: 10px;">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
                     Catat Pencairan Mayar
                   </button>
@@ -575,7 +585,7 @@
                   <div style="display: flex; align-items: baseline; gap: 4px; margin-top: 6px;">
                     <strong id="op-mayar-current-date-text" style="font-size: 18px; font-weight: 800; color: var(--ink);">25 Oktober 2026</strong>
                   </div>
-                  <span id="op-mayar-date-status-subtext" style="font-size: 11px; color: #10B981; font-weight: 600; display: block; margin-top: 6px;">Hari Jadwal Pencairan (Tanggal 25)</span>
+                  <span id="op-mayar-date-status-subtext" style="font-size: 11px; color: #146C43; font-weight: 600; display: block; margin-top: 6px;">Hari Jadwal Pencairan (Tanggal 25)</span>
                 </div>
 
                 <!-- Card 2: Biaya Flat Mayar -->
@@ -601,8 +611,8 @@
                 <div class="keuangan-metric-box">
                   <span style="font-size: 11px; color: var(--ink-secondary); font-weight: 600; display: block;">Total Pencairan Terkonfirmasi</span>
                   <div style="display: flex; align-items: baseline; gap: 4px; margin-top: 6px;">
-                    <span style="font-size: 13px; font-weight: 700; color: #10B981;">Rp</span>
-                    <strong id="op-mayar-total-success-net" style="font-size: 20px; font-weight: 800; color: #10B981; font-variant-numeric: tabular-nums;">-</strong>
+                    <span style="font-size: 13px; font-weight: 700; color: #146C43;">Rp</span>
+                    <strong id="op-mayar-total-success-net" style="font-size: 20px; font-weight: 800; color: #146C43; font-variant-numeric: tabular-nums;">-</strong>
                   </div>
                   <span id="op-mayar-total-count-note" role="status" style="font-size: 11px; color: var(--ink-secondary); display: block; margin-top: 6px;">Menunggu data pencairan.</span>
                 </div>
@@ -732,12 +742,12 @@
               <article class="keuangan-card">
                 <div class="keuangan-card-header">
                   <div style="display: flex; align-items: center; gap: 8px;">
-                    <span style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; background: #E6F8F0; color: #10B981;">
+                    <span style="display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 10px; background: #E6F8F0; color: #146C43;">
                       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
                     </span>
                     <h4 class="section-title" style="font-size: 15px; font-weight: 800; margin: 0;">Subsidi Promo Pelanggan</h4>
                   </div>
-                  <span id="op-promo-budget-badge" class="status-badge" style="background: #E6F8F0; color: #10B981; font-weight: 700;">Anggaran: Rp5.000</span>
+                  <span id="op-promo-budget-badge" class="status-badge" style="background: #E6F8F0; color: #146C43; font-weight: 700;">Anggaran: Rp5.000</span>
                 </div>
                 <p class="chart-caption">Nominal subsidi potongan harga & promo yang benar-benar ditanggung JOKI.IN dari kas pengembangan.</p>
                 
@@ -754,7 +764,7 @@
                   <div class="stat-strip-divider"></div>
                   <div class="stat-strip-item">
                     <span style="font-size: 11px; color: var(--ink-secondary); display: block;">Sisa</span>
-                    <strong id="op-promo-remaining" style="font-size: 14px; color: #10B981;">Rp5.000</strong>
+                    <strong id="op-promo-remaining" style="font-size: 14px; color: #146C43;">Rp5.000</strong>
                   </div>
                 </div>
 
@@ -819,11 +829,11 @@
                   </div>
                 </div>
                 <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-                  <button id="btn-reseller-add-stock" class="btn-primary" style="height: 38px; padding: 0 16px; font-size: 12px; font-weight: 700; background: #0EA5E9; border-color: #0EA5E9; display: inline-flex; align-items: center; gap: 6px; border-radius: 10px;">
+                  <button id="btn-reseller-add-stock" class="btn-primary" style="width: auto; height: 38px; padding: 0 16px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; border-radius: 10px;">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
                     Catat Beli Stok (Modal)
                   </button>
-                  <button id="btn-reseller-add-sale" class="btn-outline" style="height: 38px; padding: 0 16px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; border-radius: 10px;">
+                  <button id="btn-reseller-add-sale" class="btn-outline" style="width: auto; height: 38px; padding: 0 16px; font-size: 12px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; border-radius: 10px;">
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
                     Catat Penjualan
                   </button>
@@ -866,11 +876,11 @@
                 <div class="keuangan-metric-box">
                   <div style="display: flex; justify-content: space-between; align-items: center;">
                     <span style="font-size: 11px; color: var(--ink-secondary); font-weight: 600;">Laba Bersih Riil</span>
-                    <span id="op-reseller-margin-badge" class="status-badge" style="background: #E6F8F0; color: #10B981; font-size: 10px; font-weight: 700; padding: 2px 6px;">Margin 0%</span>
+                    <span id="op-reseller-margin-badge" class="status-badge" style="background: #E6F8F0; color: #146C43; font-size: 10px; font-weight: 700; padding: 2px 6px;">Margin 0%</span>
                   </div>
                   <div style="display: flex; align-items: baseline; gap: 4px; margin-top: 6px;">
-                    <span style="font-size: 13px; font-weight: 700; color: #10B981;">Rp</span>
-                    <strong id="op-reseller-net-profit" style="font-size: 20px; font-weight: 800; color: #10B981; font-variant-numeric: tabular-nums;">0</strong>
+                    <span style="font-size: 13px; font-weight: 700; color: #146C43;">Rp</span>
+                    <strong id="op-reseller-net-profit" style="font-size: 20px; font-weight: 800; color: #146C43; font-variant-numeric: tabular-nums;">0</strong>
                   </div>
                   <span id="op-reseller-profit-note" style="font-size: 11px; color: var(--ink-secondary); display: block; margin-top: 6px;">Omzet - Modal Pokok - Biaya</span>
                 </div>
@@ -955,7 +965,7 @@
                     <option value="emergency">Dana darurat</option>
                     <option value="reseller">Modal reseller</option>
                   </select>
-                  <input type="text" id="op-filter-search" class="form-input" placeholder="Cari keterangan/penerima..." style="height: 38px; font-size: 13px; padding: 0 14px; border-radius: 10px; border-color: var(--border);">
+                  <input type="text" id="op-filter-search" class="form-input" placeholder="Cari keterangan/penerima..." style="height: 38px; font-size: 16px; padding: 0 14px; border-radius: 10px; border-color: var(--border);">
                 </div>
               </div>
 
@@ -1164,7 +1174,7 @@
               <select id="invoice-order-picker" class="form-input form-select" aria-label="Pilih pesanan paid untuk invoice">
                 <option value="">-- Pilih Pesanan (Status: Paid) --</option>
               </select>
-              <button id="btn-invoice-load-order" class="btn-primary" style="background: #087C5B;">
+              <button id="btn-invoice-load-order" class="btn-primary">
                 Isi Otomatis
               </button>
             </div>
@@ -1741,7 +1751,7 @@
     <div class="modal-sheet" style="border-radius: 28px; max-width: 460px; margin: auto; padding: 24px;">
       <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
         <h3 class="modal-title" style="font-size: 18px; margin: 0;">Tambah Pengeluaran Operasional</h3>
-        <button class="modal-close-btn" data-close-modal="modal-add-expense" aria-label="Tutup" style="background: transparent; border: none; font-size: 20px; cursor: pointer;">&times;</button>
+        <button class="modal-close-btn" data-close-modal="modal-add-expense" aria-label="Tutup">&times;</button>
       </div>
       <p id="expense-available-info" style="font-size: 13px; color: var(--accent-blue); font-weight: 600; margin-bottom: 16px; background: var(--accent-blue-bg); padding: 8px 12px; border-radius: 8px;">
         Saldo kas operasional tersedia: Rp0
@@ -1749,7 +1759,7 @@
       <form id="form-add-expense" style="display: flex; flex-direction: column; gap: 14px;">
         <div class="form-group">
           <label class="form-label" for="expense-category-input" style="font-size: 12px; font-weight: 700; color: var(--ink);">Kategori Anggaran</label>
-          <select id="expense-category-input" class="form-select" required style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); font-size: 13px; margin-top: 4px;"></select>
+          <select id="expense-category-input" class="form-select" required style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); font-size: 16px; margin-top: 4px;"></select>
         </div>
         <div class="form-group">
           <label class="form-label" for="expense-amount-input" style="font-size: 12px; font-weight: 700; color: var(--ink);">Nominal Pengeluaran (Rp)</label>
@@ -1757,15 +1767,15 @@
         </div>
         <div class="form-group">
           <label class="form-label" for="expense-desc-input" style="font-size: 12px; font-weight: 700; color: var(--ink);">Keterangan Pengeluaran</label>
-          <input type="text" id="expense-desc-input" class="form-input" placeholder="Contoh: Perpanjangan Domain jokiin.my.id 1 Tahun" required style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 13px; margin-top: 4px;">
+          <input type="text" id="expense-desc-input" class="form-input" placeholder="Contoh: Perpanjangan Domain jokiin.my.id 1 Tahun" required style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 16px; margin-top: 4px;">
         </div>
         <div class="form-group">
           <label class="form-label" for="expense-recipient-input" style="font-size: 12px; font-weight: 700; color: var(--ink);">Penerima / Vendor (Opsional)</label>
-          <input type="text" id="expense-recipient-input" class="form-input" placeholder="Contoh: Niagahoster / Tim Dev" style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 13px; margin-top: 4px;">
+          <input type="text" id="expense-recipient-input" class="form-input" placeholder="Contoh: Niagahoster / Tim Dev" style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 16px; margin-top: 4px;">
         </div>
         <div class="form-group">
           <label class="form-label" for="expense-notes-input" style="font-size: 12px; font-weight: 700; color: var(--ink);">Catatan Tambahan (Opsional)</label>
-          <input type="text" id="expense-notes-input" class="form-input" placeholder="Nomor invoice / link bukti transaksi" style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 13px; margin-top: 4px;">
+          <input type="text" id="expense-notes-input" class="form-input" placeholder="Nomor invoice / link bukti transaksi" style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 16px; margin-top: 4px;">
         </div>
         <div style="display: flex; gap: 10px; margin-top: 10px;">
           <button type="button" class="btn-outline" data-close-modal="modal-add-expense" style="flex: 1; height: 44px; font-weight: 700;">Batal</button>
@@ -1780,15 +1790,15 @@
     <div class="modal-sheet" style="border-radius: 28px; max-width: 460px; margin: auto; padding: 24px;">
       <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
         <h3 class="modal-title" style="font-size: 18px; margin: 0;">Catat Subsidi Promo Pelanggan</h3>
-        <button class="modal-close-btn" data-close-modal="modal-add-promo-subsidy" aria-label="Tutup" style="background: transparent; border: none; font-size: 20px; cursor: pointer;">&times;</button>
+        <button class="modal-close-btn" data-close-modal="modal-add-promo-subsidy" aria-label="Tutup">&times;</button>
       </div>
-      <p id="promo-subsidy-available-info" style="font-size: 13px; color: #10B981; font-weight: 600; margin-bottom: 16px; background: #E6F8F0; padding: 8px 12px; border-radius: 8px;">
+      <p id="promo-subsidy-available-info" style="font-size: 13px; color: #146C43; font-weight: 600; margin-bottom: 16px; background: #E6F8F0; padding: 8px 12px; border-radius: 8px;">
         Anggaran promo awal: Rp5.000
       </p>
       <form id="form-add-promo-subsidy" style="display: flex; flex-direction: column; gap: 14px;">
         <div class="form-group">
           <label class="form-label" for="promo-name-input" style="font-size: 12px; font-weight: 700; color: var(--ink);">Nama Kampanye / Promo</label>
-          <input type="text" id="promo-name-input" class="form-input" placeholder="Contoh: Subsidi Diskon Spesial Gemini" required style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 13px; margin-top: 4px;">
+          <input type="text" id="promo-name-input" class="form-input" placeholder="Contoh: Subsidi Diskon Spesial Gemini" required style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 16px; margin-top: 4px;">
         </div>
         <div class="form-group">
           <label class="form-label" for="promo-amount-input" style="font-size: 12px; font-weight: 700; color: var(--ink);">Nominal Subsidi Ditanggung (Rp)</label>
@@ -1796,11 +1806,11 @@
         </div>
         <div class="form-group">
           <label class="form-label" for="promo-desc-input" style="font-size: 12px; font-weight: 700; color: var(--ink);">Keterangan Subsidi</label>
-          <input type="text" id="promo-desc-input" class="form-input" placeholder="Contoh: Potongan harga Rp2.000 untuk pelanggan setia" required style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 13px; margin-top: 4px;">
+          <input type="text" id="promo-desc-input" class="form-input" placeholder="Contoh: Potongan harga Rp2.000 untuk pelanggan setia" required style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 16px; margin-top: 4px;">
         </div>
         <div style="display: flex; gap: 10px; margin-top: 10px;">
           <button type="button" class="btn-outline" data-close-modal="modal-add-promo-subsidy" style="flex: 1; height: 44px; font-weight: 700;">Batal</button>
-          <button type="submit" class="btn-primary" style="flex: 1; height: 44px; font-weight: 700; background: #10B981; border-color: #10B981;">Catat Subsidi</button>
+          <button type="submit" class="btn-primary" style="flex: 1; height: 44px; font-weight: 700;">Catat Subsidi</button>
         </div>
       </form>
     </div>
@@ -1811,7 +1821,7 @@
     <div class="modal-sheet" style="border-radius: 28px; max-width: 460px; margin: auto; padding: 24px;">
       <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
         <h3 class="modal-title" style="font-size: 18px; margin: 0;">Ajukan Bonus Kinerja Tim</h3>
-        <button class="modal-close-btn" data-close-modal="modal-add-team-bonus" aria-label="Tutup" style="background: transparent; border: none; font-size: 20px; cursor: pointer;">&times;</button>
+        <button class="modal-close-btn" data-close-modal="modal-add-team-bonus" aria-label="Tutup">&times;</button>
       </div>
       <p id="bonus-available-info" style="font-size: 13px; color: #D97706; font-weight: 600; margin-bottom: 16px; background: #FEF3C7; padding: 8px 12px; border-radius: 8px;">
         Anggaran bonus tim: Rp3.000
@@ -1819,7 +1829,7 @@
       <form id="form-add-team-bonus" style="display: flex; flex-direction: column; gap: 14px;">
         <div class="form-group">
           <label class="form-label" for="bonus-admin-input" style="font-size: 12px; font-weight: 700; color: var(--ink);">Admin Penerima</label>
-          <select id="bonus-admin-input" class="form-select" required style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); font-size: 13px; margin-top: 4px;"></select>
+          <select id="bonus-admin-input" class="form-select" required style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); font-size: 16px; margin-top: 4px;"></select>
         </div>
         <div class="form-group">
           <label class="form-label" for="bonus-amount-input" style="font-size: 12px; font-weight: 700; color: var(--ink);">Nominal Bonus (Rp)</label>
@@ -1827,15 +1837,15 @@
         </div>
         <div class="form-group">
           <label class="form-label" for="bonus-reason-input" style="font-size: 12px; font-weight: 700; color: var(--ink);">Alasan / Prestasi Kinerja</label>
-          <input type="text" id="bonus-reason-input" class="form-input" placeholder="Contoh: Admin teraktif menyelesaikan 7 pesanan" required style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 13px; margin-top: 4px;">
+          <input type="text" id="bonus-reason-input" class="form-input" placeholder="Contoh: Admin teraktif menyelesaikan 7 pesanan" required style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 16px; margin-top: 4px;">
         </div>
         <div class="form-group">
           <label class="form-label" for="bonus-period-input" style="font-size: 12px; font-weight: 700; color: var(--ink);">Periode Penilaian</label>
-          <input type="text" id="bonus-period-input" class="form-input" value="Oktober 2026" required style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 13px; margin-top: 4px;">
+          <input type="text" id="bonus-period-input" class="form-input" value="Oktober 2026" required style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 16px; margin-top: 4px;">
         </div>
         <div style="display: flex; gap: 10px; margin-top: 10px;">
           <button type="button" class="btn-outline" data-close-modal="modal-add-team-bonus" style="flex: 1; height: 44px; font-weight: 700;">Batal</button>
-          <button type="submit" class="btn-primary" style="flex: 1; height: 44px; font-weight: 700; background: #D97706; border-color: #D97706;">Ajukan Bonus</button>
+          <button type="submit" class="btn-primary" style="flex: 1; height: 44px; font-weight: 700;">Ajukan Bonus</button>
         </div>
       </form>
     </div>
@@ -1846,7 +1856,7 @@
     <div class="modal-sheet" style="border-radius: 28px; max-width: 480px; margin: auto; padding: 24px;">
       <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
         <h3 class="modal-title" style="font-size: 18px; margin: 0;">Pengadaan Stok Modal Reseller</h3>
-        <button class="modal-close-btn" data-close-modal="modal-add-reseller-purchase" aria-label="Tutup" style="background: transparent; border: none; font-size: 20px; cursor: pointer;">&times;</button>
+        <button class="modal-close-btn" data-close-modal="modal-add-reseller-purchase" aria-label="Tutup">&times;</button>
       </div>
       <p id="reseller-purchase-available-info" style="font-size: 13px; color: #0284C7; font-weight: 600; margin-bottom: 16px; background: rgba(14, 165, 233, 0.12); padding: 8px 12px; border-radius: 8px;">
         Sisa modal kas reseller tersedia: Rp2.640
@@ -1854,11 +1864,11 @@
       <form id="form-add-reseller-purchase" style="display: flex; flex-direction: column; gap: 14px;">
         <div class="form-group">
           <label class="form-label" for="reseller-buy-name-input" style="font-size: 12px; font-weight: 700; color: var(--ink);">Nama Produk / Layanan Digital</label>
-          <input type="text" id="reseller-buy-name-input" class="form-input" placeholder="Contoh: Akun Gemini Advance 1 Bulan" required style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 13px; margin-top: 4px;">
+          <input type="text" id="reseller-buy-name-input" class="form-input" placeholder="Contoh: Akun Gemini Advance 1 Bulan" required style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 16px; margin-top: 4px;">
         </div>
         <div class="form-group">
           <label class="form-label" for="reseller-buy-category-input" style="font-size: 12px; font-weight: 700; color: var(--ink);">Kategori Produk</label>
-          <input type="text" id="reseller-buy-category-input" class="form-input" value="Akun & Layanan Digital" required style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 13px; margin-top: 4px;">
+          <input type="text" id="reseller-buy-category-input" class="form-input" value="Akun & Layanan Digital" required style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 16px; margin-top: 4px;">
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div class="form-group">
@@ -1876,11 +1886,11 @@
         </div>
         <div class="form-group">
           <label class="form-label" for="reseller-buy-notes-input" style="font-size: 12px; font-weight: 700; color: var(--ink);">Catatan Pengadaan / Supplier (Opsional)</label>
-          <input type="text" id="reseller-buy-notes-input" class="form-input" placeholder="Supplier / ID invoice pengadaan" style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 13px; margin-top: 4px;">
+          <input type="text" id="reseller-buy-notes-input" class="form-input" placeholder="Supplier / ID invoice pengadaan" style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 16px; margin-top: 4px;">
         </div>
         <div style="display: flex; gap: 10px; margin-top: 10px;">
           <button type="button" class="btn-outline" data-close-modal="modal-add-reseller-purchase" style="flex: 1; height: 44px; font-weight: 700;">Batal</button>
-          <button type="submit" id="btn-submit-reseller-purchase" class="btn-primary" style="flex: 1; height: 44px; font-weight: 700; background: #0EA5E9; border-color: #0EA5E9;">Beli Stok (Modal)</button>
+          <button type="submit" id="btn-submit-reseller-purchase" class="btn-primary" style="flex: 1; height: 44px; font-weight: 700;">Beli Stok (Modal)</button>
         </div>
       </form>
     </div>
@@ -1891,12 +1901,12 @@
     <div class="modal-sheet" style="border-radius: 28px; max-width: 480px; margin: auto; padding: 24px;">
       <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
         <h3 class="modal-title" style="font-size: 18px; margin: 0;">Catat Penjualan Produk Reseller</h3>
-        <button class="modal-close-btn" data-close-modal="modal-add-reseller-sale" aria-label="Tutup" style="background: transparent; border: none; font-size: 20px; cursor: pointer;">&times;</button>
+        <button class="modal-close-btn" data-close-modal="modal-add-reseller-sale" aria-label="Tutup">&times;</button>
       </div>
       <form id="form-add-reseller-sale" style="display: flex; flex-direction: column; gap: 14px;">
         <div class="form-group">
           <label class="form-label" for="reseller-sale-product-select" style="font-size: 12px; font-weight: 700; color: var(--ink);">Pilih Produk dari Stok</label>
-          <select id="reseller-sale-product-select" class="form-select" required style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); font-size: 13px; margin-top: 4px;"></select>
+          <select id="reseller-sale-product-select" class="form-select" required style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); font-size: 16px; margin-top: 4px;"></select>
         </div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
           <div class="form-group">
@@ -1910,15 +1920,15 @@
         </div>
         <div class="form-group">
           <label class="form-label" for="reseller-sale-fee-input" style="font-size: 12px; font-weight: 700; color: var(--ink);">Biaya Transaksi / Gateway / Potongan (Rp, Opsional)</label>
-          <input type="number" id="reseller-sale-fee-input" class="form-input" min="0" value="0" placeholder="Contoh: 50" style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 13px; margin-top: 4px;">
+          <input type="number" id="reseller-sale-fee-input" class="form-input" min="0" value="0" placeholder="Contoh: 50" style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 16px; margin-top: 4px;">
         </div>
         <div class="form-group">
           <label class="form-label" for="reseller-sale-buyer-input" style="font-size: 12px; font-weight: 700; color: var(--ink);">Nama Pembeli / Akun Pelanggan (Opsional)</label>
-          <input type="text" id="reseller-sale-buyer-input" class="form-input" placeholder="Contoh: Budi (WhatsApp)" style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 13px; margin-top: 4px;">
+          <input type="text" id="reseller-sale-buyer-input" class="form-input" placeholder="Contoh: Budi (WhatsApp)" style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 16px; margin-top: 4px;">
         </div>
         <div class="form-group">
           <label class="form-label" for="reseller-sale-notes-input" style="font-size: 12px; font-weight: 700; color: var(--ink);">Catatan Penjualan (Opsional)</label>
-          <input type="text" id="reseller-sale-notes-input" class="form-input" placeholder="ID order atau catatan pengiriman akun" style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 13px; margin-top: 4px;">
+          <input type="text" id="reseller-sale-notes-input" class="form-input" placeholder="ID order atau catatan pengiriman akun" style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 16px; margin-top: 4px;">
         </div>
 
         <!-- Realtime Profit Margin Preview Breakdown -->
@@ -1938,15 +1948,15 @@
           <div style="border-top: 1px dashed var(--border); padding-top: 6px; margin-top: 2px; display: flex; justify-content: space-between; align-items: center; font-size: 13px;">
             <strong style="color: var(--ink);">Estimasi Laba Bersih:</strong>
             <span style="display: flex; align-items: center; gap: 6px;">
-              <span id="reseller-sale-calc-margin" class="status-badge" style="background: #E6F8F0; color: #10B981; font-size: 11px; font-weight: 700;">Margin 0%</span>
-              <strong id="reseller-sale-calc-profit" style="color: #10B981; font-size: 15px;">Rp0</strong>
+              <span id="reseller-sale-calc-margin" class="status-badge" style="background: #E6F8F0; color: #146C43; font-size: 11px; font-weight: 700;">Margin 0%</span>
+              <strong id="reseller-sale-calc-profit" style="color: #146C43; font-size: 15px;">Rp0</strong>
             </span>
           </div>
         </div>
 
         <div style="display: flex; gap: 10px; margin-top: 10px;">
           <button type="button" class="btn-outline" data-close-modal="modal-add-reseller-sale" style="flex: 1; height: 44px; font-weight: 700;">Batal</button>
-          <button type="submit" id="btn-submit-reseller-sale" class="btn-primary" style="flex: 1; height: 44px; font-weight: 700; background: #10B981; border-color: #10B981;">Simpan Penjualan</button>
+          <button type="submit" id="btn-submit-reseller-sale" class="btn-primary" style="flex: 1; height: 44px; font-weight: 700;">Simpan Penjualan</button>
         </div>
       </form>
     </div>
@@ -1958,12 +1968,12 @@
     <div class="modal-sheet" style="border-radius: 28px; max-width: 480px; margin: auto; padding: 24px;">
       <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
         <h3 class="modal-title" style="font-size: 18px; margin: 0;">Catat Pencairan Mayar Bulanan</h3>
-        <button class="modal-close-btn" data-close-modal="modal-record-mayar-withdraw" aria-label="Tutup" style="background: transparent; border: none; font-size: 20px; cursor: pointer;">&times;</button>
+        <button class="modal-close-btn" data-close-modal="modal-record-mayar-withdraw" aria-label="Tutup">&times;</button>
       </div>
       <form id="form-record-mayar-withdraw" style="display: flex; flex-direction: column; gap: 14px;">
         <div class="form-group">
           <label class="form-label" for="mayar-withdraw-date" style="font-size: 12px; font-weight: 700; color: var(--ink);">Tanggal Jadwal Pencairan</label>
-          <input type="date" id="mayar-withdraw-date" class="form-input" value="2026-10-25" required style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 13px; margin-top: 4px;">
+          <input type="date" id="mayar-withdraw-date" class="form-input" value="2026-10-25" required style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 16px; margin-top: 4px;">
         </div>
         <div class="form-group">
           <label class="form-label" for="mayar-withdraw-gross" style="font-size: 12px; font-weight: 700; color: var(--ink);">Nominal Bruto Penarikan (Rp)</label>
@@ -1983,17 +1993,17 @@
           </div>
           <div style="border-top: 1px dashed var(--border); padding-top: 6px; margin-top: 2px; display: flex; justify-content: space-between; align-items: center; font-size: 13px;">
             <strong style="color: var(--ink);">Nominal Bersih Diterima:</strong>
-            <strong id="mayar-calc-net" style="color: #10B981; font-size: 15px;">Rp0</strong>
+            <strong id="mayar-calc-net" style="color: #146C43; font-size: 15px;">Rp0</strong>
           </div>
         </div>
 
         <div class="form-group">
           <label class="form-label" for="mayar-withdraw-ref" style="font-size: 12px; font-weight: 700; color: var(--ink);">Nomor Referensi Transaksi Mayar (Opsional)</label>
-          <input type="text" id="mayar-withdraw-ref" class="form-input" placeholder="Contoh: WD-MAYAR-20261025-01" style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 13px; margin-top: 4px;">
+          <input type="text" id="mayar-withdraw-ref" class="form-input" placeholder="Contoh: WD-MAYAR-20261025-01" style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 16px; margin-top: 4px;">
         </div>
         <div class="form-group">
           <label class="form-label" for="mayar-withdraw-status-select" style="font-size: 12px; font-weight: 700; color: var(--ink);">Status Transaksi</label>
-          <select id="mayar-withdraw-status-select" class="form-select" style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); font-size: 13px; margin-top: 4px;">
+          <select id="mayar-withdraw-status-select" class="form-select" style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); font-size: 16px; margin-top: 4px;">
             <option value="pending" selected>Pending (Menunggu konfirmasi / pemrosesan)</option>
             <option value="processing">Processing (Sedang diproses)</option>
             <option value="success">Success (Terkonfirmasi berhasil)</option>
@@ -2004,11 +2014,11 @@
         </div>
         <div class="form-group">
           <label class="form-label" for="mayar-withdraw-notes" style="font-size: 12px; font-weight: 700; color: var(--ink);">Catatan Tambahan (Opsional)</label>
-          <input type="text" id="mayar-withdraw-notes" class="form-input" placeholder="Rekening tujuan / nomor penarikan" style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 13px; margin-top: 4px;">
+          <input type="text" id="mayar-withdraw-notes" class="form-input" placeholder="Rekening tujuan / nomor penarikan" style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 16px; margin-top: 4px;">
         </div>
         <div style="display: flex; gap: 10px; margin-top: 8px;">
           <button type="button" class="btn-outline" data-close-modal="modal-record-mayar-withdraw" style="flex: 1; height: 44px; font-weight: 700;">Batal</button>
-          <button type="submit" id="btn-submit-mayar-withdraw" class="btn-primary" style="flex: 1; height: 44px; font-weight: 700; background: #8B5CF6; border-color: #8B5CF6;">Simpan Pencairan</button>
+          <button type="submit" id="btn-submit-mayar-withdraw" class="btn-primary" style="flex: 1; height: 44px; font-weight: 700;">Simpan Pencairan</button>
         </div>
       </form>
     </div>
@@ -2019,17 +2029,17 @@
     <div class="modal-sheet" style="border-radius: 28px; max-width: 440px; margin: auto; padding: 24px;">
       <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
         <h3 class="modal-title" style="font-size: 18px; margin: 0;">Perbarui Status Pencairan Mayar</h3>
-        <button class="modal-close-btn" data-close-modal="modal-update-mayar-status" aria-label="Tutup" style="background: transparent; border: none; font-size: 20px; cursor: pointer;">&times;</button>
+        <button class="modal-close-btn" data-close-modal="modal-update-mayar-status" aria-label="Tutup">&times;</button>
       </div>
       <form id="form-update-mayar-status" style="display: flex; flex-direction: column; gap: 14px;">
         <input type="hidden" id="update-mayar-id">
         <div style="background: var(--bg-body); border-radius: 10px; padding: 12px; font-size: 13px; line-height: 1.5;">
           <div>Tanggal Jadwal: <strong id="update-mayar-date-label">-</strong></div>
-          <div>Nominal Bersih: <strong id="update-mayar-net-label" style="color: #10B981;">-</strong></div>
+          <div>Nominal Bersih: <strong id="update-mayar-net-label" style="color: #146C43;">-</strong></div>
         </div>
         <div class="form-group">
           <label class="form-label" for="update-mayar-status-select" style="font-size: 12px; font-weight: 700; color: var(--ink);">Status Terbaru</label>
-          <select id="update-mayar-status-select" class="form-select" required style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); font-size: 13px; margin-top: 4px;">
+          <select id="update-mayar-status-select" class="form-select" required style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); font-size: 16px; margin-top: 4px;">
             <option value="pending">Pending (Menunggu)</option>
             <option value="processing">Processing (Sedang diproses)</option>
             <option value="success">Success (Pencairan Berhasil)</option>
@@ -2039,7 +2049,7 @@
         </div>
         <div class="form-group">
           <label class="form-label" for="update-mayar-ref" style="font-size: 12px; font-weight: 700; color: var(--ink);">Nomor Referensi Transaksi</label>
-          <input type="text" id="update-mayar-ref" class="form-input" placeholder="ID transaksi / mutasi rekening" style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 13px; margin-top: 4px;">
+          <input type="text" id="update-mayar-ref" class="form-input" placeholder="ID transaksi / mutasi rekening" style="width: 100%; height: 42px; border-radius: 10px; border: 1px solid var(--border); padding: 0 12px; font-size: 16px; margin-top: 4px;">
         </div>
         <div style="display: flex; gap: 10px; margin-top: 8px;">
           <button type="button" class="btn-outline" data-close-modal="modal-update-mayar-status" style="flex: 1; height: 44px; font-weight: 700;">Batal</button>
@@ -2055,10 +2065,10 @@
   </audio>
 
   <!-- Application Main Script (Universal script for file://, localhost, & cloud hosting) -->
-  <script src="./js/app.js?v=47"></script>
-  <script src="./js/produk-promo.js?v=3"></script>
+  <script src="./js/app.js?v=48"></script>
+  <script src="./js/produk-promo.js?v=4"></script>
   <script src="./js/monthly-cashflow.js?v=3"></script>
-  <script src="./js/operational-fund.js?v=16"></script>
+  <script src="./js/operational-fund.js?v=17"></script>
   <script src="./js/contribution-skyline.js?v=3"></script>
 
   <!-- Failsafe Watchdog & Service Worker -->
