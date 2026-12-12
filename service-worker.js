@@ -1,9 +1,10 @@
-const CACHE_NAME = 'jokiin-admin-v67';
+const CACHE_NAME = 'jokiin-admin-v68';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
   './css/style.css',
+  './js/remotion-motion.js',
   './js/app.js',
   './js/monthly-cashflow.js',
   './js/operational-fund.js',

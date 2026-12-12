@@ -1,0 +1,21 @@
+{
+  "name": "jokiin-workplace-remotion",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Remotion 60fps intro and login motion compositions for JOKI.IN Workplace Admin",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render:intro": "remotion render src/index.ts WorkplaceIntro out/workplace-intro.mp4",
+    "render:login": "remotion render src/index.ts LoginSuccess out/login-success.mp4"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "typescript": "^5.7.2"
+  }
+}

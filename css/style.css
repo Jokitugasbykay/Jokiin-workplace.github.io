@@ -73,13 +73,17 @@ input, textarea, select, button {
 #splash-screen {
   position: fixed;
   inset: 0;
-  background: var(--bg-primary);
+  background-color: #141E19;
+  background-image:
+    radial-gradient(640px 520px at 50% 42%, rgba(20, 108, 67, 0.22), transparent 70%),
+    radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 22px 22px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
   z-index: 9999;
-  transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), visibility 0.5s;
+  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.36s;
 }
 
 #splash-screen.hidden {
@@ -88,12 +92,194 @@ input, textarea, select, button {
   pointer-events: none;
 }
 
+.remotion-splash-ambient,
+.remotion-curtain-ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(420px 320px at 50% 45%, rgba(52, 211, 153, 0.12), transparent 72%);
+}
+
+.remotion-splash-stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 24px;
+  will-change: transform, opacity;
+}
+
+.remotion-emblem-wrap {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  will-change: transform, opacity;
+}
+
+.remotion-ring-svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+
+.remotion-ring-track {
+  fill: none;
+  stroke: rgba(244, 243, 239, 0.14);
+  stroke-width: 2;
+}
+
+.remotion-ring-progress {
+  fill: none;
+  stroke: #34D399;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 276.46;
+  stroke-dashoffset: 276.46;
+}
+
+.remotion-medallion {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: #0F1713;
+  border: 1px solid rgba(244, 243, 239, 0.22);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.45);
+}
+
+.remotion-medallion .splash-new-logo {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  display: block;
+}
+
+.remotion-brand-mask {
+  overflow: hidden;
+  padding: 2px 6px;
+}
+
+.remotion-brand-title {
+  margin-top: 16px;
+  font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  color: #F4F3EF;
+  will-change: transform, opacity;
+}
+
+.remotion-brand-sub {
+  margin-top: 4px;
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: 15px;
+  font-weight: 500;
+  color: #97A49C;
+  letter-spacing: -0.01em;
+  will-change: transform, opacity;
+}
+
+.remotion-bar-track {
+  margin-top: 18px;
+  width: 120px;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(244, 243, 239, 0.14);
+  overflow: hidden;
+}
+
+.remotion-bar-fill {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #146C43, #34D399);
+  transform-origin: left center;
+  transform: scaleX(0.06);
+  will-change: transform;
+}
+
+.remotion-login-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  display: none;
+  justify-content: center;
+  align-items: center;
+  background-color: #141E19;
+  background-image:
+    radial-gradient(640px 520px at 50% 45%, rgba(20, 108, 67, 0.24), transparent 70%),
+    radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 100% 100%, 22px 22px;
+  padding: 24px;
+  will-change: opacity;
+}
+
+.remotion-curtain-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  will-change: transform, opacity;
+}
+
+.remotion-check-ring {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+}
+
+.remotion-check-circle {
+  fill: rgba(20, 108, 67, 0.18);
+  stroke: #34D399;
+  stroke-width: 2;
+  stroke-dasharray: 150.8;
+  stroke-dashoffset: 150.8;
+  transform: rotate(-90deg);
+  transform-origin: 28px 28px;
+}
+
+.remotion-check-tick {
+  fill: none;
+  stroke: #F4F3EF;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 34;
+  stroke-dashoffset: 34;
+}
+
+.remotion-curtain-kicker {
+  font-family: 'Manrope', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: #34D399;
+  will-change: transform, opacity;
+}
+
+.remotion-curtain-greeting {
+  font-family: 'Fraunces', Georgia, serif;
+  font-size: clamp(24px, 4vw, 30px);
+  font-weight: 500;
+  color: #F4F3EF;
+  letter-spacing: -0.02em;
+  will-change: transform, opacity;
+}
+
 .splash-logo-container {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 20px;
-  animation: splashEnter 240ms ease-out both;
 }
 
 .splash-wordmark {
@@ -2657,12 +2843,30 @@ p { text-wrap: pretty; }
 
 #push-settings-panel[hidden] { display: none !important; }
 
-#splash-screen { background: #000; }
-.splash-logo-container { animation: none; }
-.splash-new-logo { width: min(74vw, 520px); height: auto; animation: jokiinIntro 1.6s .2s both cubic-bezier(.16,1,.3,1); }
-@keyframes jokiinIntro { 0% { opacity: 0; transform: translateY(90px) scale(.65); } 75% { opacity: 1; transform: translateY(0) scale(1.035); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+.remotion-js-active .login-brand-panel,
+.remotion-js-active .login-card {
+  animation: none;
+}
+
 .login-logo, .brand-logo-img, .sidebar-brand img { border-radius: 8px; object-fit: contain; }
-@media (prefers-reduced-motion: reduce) { .splash-new-logo { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  #splash-screen { transition: none; }
+  .remotion-splash-stage,
+  .remotion-emblem-wrap,
+  .remotion-brand-title,
+  .remotion-brand-sub,
+  .remotion-bar-fill,
+  .remotion-login-curtain,
+  .remotion-curtain-inner {
+    animation: none !important;
+    transition: none !important;
+  }
+  .remotion-ring-progress,
+  .remotion-check-circle,
+  .remotion-check-tick {
+    stroke-dashoffset: 0 !important;
+  }
+}
 .invoice-brand { display: flex; align-items: center; gap: 10px; }
 
 #header-avatar-letter { width: 100%; height: 100%; display: grid; place-items: center; }

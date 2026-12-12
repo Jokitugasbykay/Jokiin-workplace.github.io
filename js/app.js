@@ -195,12 +195,15 @@ if (document.readyState === 'loading') {
 const introStartedAt = Date.now();
 function hideSplash() {
   const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const remaining = reduced ? 0 : Math.max(0, 1800 - (Date.now() - introStartedAt));
+  const remaining = reduced ? 0 : Math.max(0, 950 - (Date.now() - introStartedAt));
   if (remaining) { setTimeout(hideSplash, remaining); return; }
   const splash = document.getElementById('splash-screen');
-  if (splash) {
+  if (!splash) return;
+  if (window.WorkplaceRemotion?.playSplashOutro) {
+    window.WorkplaceRemotion.playSplashOutro();
+  } else {
     splash.classList.add('hidden');
-    setTimeout(() => { splash.style.display = 'none'; }, 500);
+    setTimeout(() => { splash.style.display = 'none'; }, 360);
   }
 }
 
@@ -250,9 +253,13 @@ function showLoginView() {
   if (emailInput) emailInput.value = '';
   if (passInput) passInput.value = '';
   document.getElementById('login-view').style.display = 'flex';
+  const splash = document.getElementById('splash-screen');
+  if (!splash || splash.style.display === 'none' || splash.classList.contains('hidden')) {
+    window.WorkplaceRemotion?.playLoginEntrance?.();
+  }
 }
 
-function showAppShell() {
+function showAppShell(options = {}) {
   document.getElementById('login-view').style.display = 'none';
   document.getElementById('app-shell').style.display = 'block';
 
@@ -303,6 +310,9 @@ function showAppShell() {
   }
   switchTab(initialTab);
   syncPushSubscription().catch(error => setPushStatus(error.message || 'Gagal menyinkronkan notifikasi. Coba lagi.'));
+  if (options?.fromLogin) {
+    window.WorkplaceRemotion?.playLoginTransition?.(nickname);
+  }
 }
 window.showAppShell = showAppShell;
 
@@ -346,7 +356,7 @@ async function handleLogin(email, password, rememberMe) {
     } catch (_) {}
 
     state.admin = { ...profile, avatar_url: data.user.user_metadata?.avatar_url || data.user.user_metadata?.picture || profile.avatar_url };
-    showAppShell();
+    showAppShell({ fromLogin: true });
     await loadData();
     startLiveUpdates();
   } catch (err) {

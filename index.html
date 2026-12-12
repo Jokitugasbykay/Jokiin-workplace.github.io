@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Manrope:wght@400;500;600;700&display=swap">
 
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="./css/style.css?v=65">
+  <link rel="stylesheet" href="./css/style.css?v=66">
 
   <!-- Supabase JS Library -->
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -28,12 +28,47 @@
 <body>
   <a class="skip-link" href="#main-content">Langsung ke konten</a>
 
-  <!-- Splash Screen / Intro -->
-  <div id="splash-screen" role="status" aria-label="Menyiapkan Workplace">
-    <div class="splash-logo-container">
-      <img src="./assets/logo-jokiin.png" alt="Logo Jokiin" width="1280" height="1280" class="splash-new-logo">
+  <!-- Splash Screen / Intro (Remotion Choreography) -->
+  <div id="splash-screen" class="remotion-splash" role="status" aria-label="Menyiapkan Workplace">
+    <div class="remotion-splash-ambient" aria-hidden="true"></div>
+    <div class="remotion-splash-stage" id="remotion-splash-stage">
+      <div class="remotion-emblem-wrap" id="remotion-splash-emblem">
+        <svg class="remotion-ring-svg" viewBox="0 0 96 96" width="96" height="96" aria-hidden="true">
+          <circle class="remotion-ring-track" cx="48" cy="48" r="44"></circle>
+          <circle class="remotion-ring-progress" id="remotion-ring-progress" cx="48" cy="48" r="44"></circle>
+        </svg>
+        <div class="remotion-medallion">
+          <img src="./assets/logo-jokiin.png" alt="Logo Jokiin" width="1280" height="1280" class="splash-new-logo">
+        </div>
+      </div>
+      <div class="remotion-brand-mask">
+        <div class="remotion-brand-title" id="remotion-splash-title">JOKI.IN</div>
+      </div>
+      <div class="remotion-brand-mask">
+        <div class="remotion-brand-sub" id="remotion-splash-sub">Workplace Management</div>
+      </div>
+      <div class="remotion-bar-track" aria-hidden="true">
+        <div class="remotion-bar-fill" id="remotion-splash-bar"></div>
+      </div>
     </div>
   </div>
+
+  <!-- Remotion Login -> Dashboard Transition Curtain -->
+  <div id="login-transition-overlay" class="remotion-login-curtain" aria-hidden="true" style="display: none;">
+    <div class="remotion-curtain-ambient" aria-hidden="true"></div>
+    <div class="remotion-curtain-inner" id="remotion-curtain-inner">
+      <div class="remotion-check-ring" id="remotion-curtain-ring">
+        <svg viewBox="0 0 56 56" width="56" height="56" aria-hidden="true">
+          <circle class="remotion-check-circle" id="remotion-check-circle" cx="28" cy="28" r="24"></circle>
+          <path class="remotion-check-tick" id="remotion-check-tick" d="M18 28.5 L24.5 35 L38 21.5"></path>
+        </svg>
+      </div>
+      <span class="remotion-curtain-kicker" id="remotion-curtain-kicker">AKSES TERVERIFIKASI</span>
+      <div class="remotion-curtain-greeting" id="remotion-curtain-greeting">Selamat datang</div>
+    </div>
+  </div>
+
+  <script src="./js/remotion-motion.js?v=1"></script>
 
   <!-- Login View -->
   <div id="login-view" class="login-view" style="display: none;">
@@ -2065,7 +2100,7 @@
   </audio>
 
   <!-- Application Main Script (Universal script for file://, localhost, & cloud hosting) -->
-  <script src="./js/app.js?v=53"></script>
+  <script src="./js/app.js?v=54"></script>
   <script src="./js/produk-promo.js?v=5"></script>
   <script src="./js/monthly-cashflow.js?v=3"></script>
   <script src="./js/operational-fund.js?v=17"></script>
