@@ -237,7 +237,7 @@
   }
 
   function mapDbServiceToProduct(s) {
-    const isLimited = Boolean(s.slug === 'gemini-pro-18-bulan' || s.is_limited_edition || s.sale_label === 'LIMITED EDITION');
+    const isLimited = Boolean(s.is_limited_edition || s.sale_label === 'LIMITED EDITION');
     const isActive = s.is_active !== undefined ? Boolean(s.is_active) : (s.status === 'active');
     return {
       id: s.id,
@@ -1126,7 +1126,6 @@
                   value: 'false',
                   updated_at: new Date().toISOString()
                 }).eq('key', 'penawaran_spesial_aktif');
-              }
             }
           }
         } catch (_) {}
@@ -1452,14 +1451,12 @@
               }
             } catch (_) {}
 
-            if (isLimited || sel.slug === 'gemini-pro-18-bulan' || sel.id === 21) {
-              if (!isActive) {
+            if (isLimited && !isActive) {
                 catalogState.penawaranSpesialAktif = false;
                 await sb.from('promo_settings').update({
                   value: 'false',
                   updated_at: new Date().toISOString()
                 }).eq('key', 'penawaran_spesial_aktif');
-              }
             }
           }
         } catch (err) {
