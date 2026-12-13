@@ -1119,13 +1119,12 @@
               is_active: input.checked
             }).eq('slug', prod.slug || slugify(prod.nama));
 
-            if (prod.is_limited_edition || prod.slug === 'gemini-pro-18-bulan' || pid === 21) {
-              if (!input.checked) {
-                catalogState.penawaranSpesialAktif = false;
-                await sb.from('promo_settings').update({
-                  value: 'false',
-                  updated_at: new Date().toISOString()
-                }).eq('key', 'penawaran_spesial_aktif');
+            if ((prod.is_limited_edition || prod.slug === 'gemini-pro-18-bulan' || pid === 21) && !input.checked) {
+              catalogState.penawaranSpesialAktif = false;
+              await sb.from('promo_settings').update({
+                value: 'false',
+                updated_at: new Date().toISOString()
+              }).eq('key', 'penawaran_spesial_aktif');
             }
           }
         } catch (_) {}
