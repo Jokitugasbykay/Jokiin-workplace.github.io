@@ -257,9 +257,21 @@ function showLoginView() {
   }
 }
 
+let turnitinQueueController = null;
 function showAppShell(options = {}) {
   document.getElementById('login-view').style.display = 'none';
   document.getElementById('app-shell').style.display = 'block';
+  if (!turnitinQueueController && window.TurnitinWorkplaceReview?.mountPendingQueue) {
+    turnitinQueueController = window.TurnitinWorkplaceReview.mountPendingQueue({
+      bannerContainer: document.getElementById('turnitin-pending-queue-banner'),
+      getSupabase: getClient,
+      soundElement: document.getElementById('notification-sound'),
+      onSelectOrder: (orderCode) => {
+        const found = (state.orders || []).find((o) => o.order_code === orderCode);
+        if (found) openOrderDetail(found.id);
+      },
+    });
+  }
 
   // Update UI with admin details
   const nickname = profileNickname(state.admin);
@@ -1829,6 +1841,17 @@ function openOrderDetail(orderId, checkout = null) {
     const panel = document.createElement('div');
     linksContainer.appendChild(panel);
     void renderPrivateTaskFiles(panel, order.order_code);
+  }
+  const turnitinPanel = document.getElementById('detail-origin-check-panel');
+  if (turnitinPanel) {
+    if (window.TurnitinWorkplaceReview?.mount) {
+      void window.TurnitinWorkplaceReview.mount(turnitinPanel, order, {
+        getSupabase: getClient,
+        onDecision: () => void turnitinQueueController?.refresh?.(),
+      });
+    } else {
+      turnitinPanel.innerHTML = '';
+    }
   }
 
   // Invoice button in order detail modal for paid orders
