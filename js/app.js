@@ -264,7 +264,7 @@ function showAppShell(options = {}) {
   if (!turnitinQueueController && window.TurnitinWorkplaceReview?.mountPendingQueue) {
     turnitinQueueController = window.TurnitinWorkplaceReview.mountPendingQueue({
       bannerContainer: document.getElementById('turnitin-pending-queue-banner'),
-      getSupabase: getClient,
+      getSupabase: getSupabase,
       soundElement: document.getElementById('notification-sound'),
       onSelectOrder: (orderCode) => {
         const found = (state.orders || []).find((o) => o.order_code === orderCode);
@@ -1846,7 +1846,7 @@ function openOrderDetail(orderId, checkout = null) {
   if (turnitinPanel) {
     if (window.TurnitinWorkplaceReview?.mount) {
       void window.TurnitinWorkplaceReview.mount(turnitinPanel, order, {
-        getSupabase: getClient,
+        getSupabase: getSupabase,
         onDecision: () => void turnitinQueueController?.refresh?.(),
       });
     } else {
