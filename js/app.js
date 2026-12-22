@@ -299,7 +299,7 @@ function showAppShell(options = {}) {
 
   // Initialize active tab and bottom nav pill
   const urlTab = new URLSearchParams(window.location.search).get('tab');
-  const validTabs = ['home', 'orders', 'services', 'payments', 'reviews', 'products', 'integration', 'task-files', 'performance', 'keuangan', 'operational', 'users', 'invoice', 'violations', 'withdrawals'];
+  const validTabs = ['home', 'orders', 'services', 'payments', 'reviews', 'products', 'integration', 'bansos-claims', 'task-files', 'performance', 'keuangan', 'operational', 'users', 'invoice', 'violations', 'withdrawals'];
   let initialTab = (urlTab && validTabs.includes(urlTab)) ? urlTab : (state.activeTab || 'home');
   if (initialTab === 'operational') initialTab = 'keuangan';
   if ((['withdrawals', 'performance', 'keuangan', 'users'].includes(initialTab) && !(isSupervisor || isFounderUser)) ||
@@ -482,6 +482,9 @@ async function loadData() {
     }
 
     renderActiveTab();
+  if (tabName === 'bansos-claims' && typeof window.loadBansosClaimsTab === 'function') {
+    window.loadBansosClaimsTab();
+  }
   } catch (err) {
     console.error('Error loading data:', err);
   } finally {
@@ -511,7 +514,7 @@ function stopLiveUpdates() {
 // View Rendering & Tab Switching
 // ========================================================
 const BOTTOM_TABS = ['home', 'orders', 'services', 'payments'];
-const HIDE_NAVBAR_TABS = ['reviews', 'products', 'integration', 'task-files', 'performance', 'keuangan', 'operational', 'users', 'invoice', 'violations', 'withdrawals'];
+const HIDE_NAVBAR_TABS = ['reviews', 'products', 'integration', 'bansos-claims', 'task-files', 'performance', 'keuangan', 'operational', 'users', 'invoice', 'violations', 'withdrawals'];
 
 function syncNavbarVisibility(tabName = state.activeTab) {
   const shouldHideNav = HIDE_NAVBAR_TABS.includes(tabName);
@@ -580,7 +583,7 @@ function restoreActivity(event) {
       targetTab = urlParams.get('tab') || 'home';
     }
     if (targetTab === 'operational') targetTab = 'keuangan';
-    const validTabs = ['home', 'orders', 'services', 'payments', 'reviews', 'products', 'integration', 'task-files', 'performance', 'keuangan', 'operational', 'users', 'invoice', 'violations', 'withdrawals'];
+    const validTabs = ['home', 'orders', 'services', 'payments', 'reviews', 'products', 'integration', 'bansos-claims', 'task-files', 'performance', 'keuangan', 'operational', 'users', 'invoice', 'violations', 'withdrawals'];
     if (!validTabs.includes(targetTab)) targetTab = 'home';
     const isSupervisorOrFounder = isOrderSupervisor(state.admin) || isFounder(state.admin);
     const tab = ['performance', 'keuangan', 'users', 'withdrawals'].includes(targetTab) && !isSupervisorOrFounder
@@ -592,6 +595,9 @@ function restoreActivity(event) {
     const searchInput = document.getElementById('global-search-input');
     if (searchInput) searchInput.value = state.searchQuery || '';
     renderActiveTab();
+  if (tabName === 'bansos-claims' && typeof window.loadBansosClaimsTab === 'function') {
+    window.loadBansosClaimsTab();
+  }
     if (activity?.modal) openModal(activity.modal);
   } finally { restoringActivity = false; }
   if (activity?.root) saveActivity();
@@ -610,7 +616,7 @@ window.addEventListener('pageshow', (event) => {
   }
   if (targetTab === 'operational') targetTab = 'keuangan';
 
-  const validTabs = ['home', 'orders', 'services', 'payments', 'reviews', 'products', 'integration', 'task-files', 'performance', 'keuangan', 'operational', 'users', 'invoice', 'violations', 'withdrawals'];
+  const validTabs = ['home', 'orders', 'services', 'payments', 'reviews', 'products', 'integration', 'bansos-claims', 'task-files', 'performance', 'keuangan', 'operational', 'users', 'invoice', 'violations', 'withdrawals'];
   if (!validTabs.includes(targetTab)) targetTab = 'home';
 
   const isSupervisorOrFounder = isOrderSupervisor(state.admin) || isFounder(state.admin);
@@ -622,7 +628,7 @@ window.addEventListener('pageshow', (event) => {
   syncNavbarVisibility(tab);
 
   if (event.persisted) {
-    const pageNames = { home: 'Beranda', orders: 'Pesanan', services: 'Layanan', payments: 'Pembayaran', reviews: 'Ulasan', performance: 'Performa tim', keuangan: 'Keuangan', operational: 'Keuangan', products: 'Produk & promo', integration: 'Integrasi', 'task-files': 'Folder lampiran', users: 'Daftar pengguna', invoice: 'Invoice', violations: 'Pelanggaran', withdrawals: 'Pengajuan pencairan dana' };
+    const pageNames = { home: 'Beranda', orders: 'Pesanan', services: 'Layanan', payments: 'Pembayaran', reviews: 'Ulasan', performance: 'Performa tim', keuangan: 'Keuangan', operational: 'Keuangan', products: 'Produk & promo', integration: 'Integrasi', 'bansos-claims': 'Verifikasi Bansos', 'task-files': 'Folder lampiran', users: 'Daftar pengguna', invoice: 'Invoice', violations: 'Pelanggaran', withdrawals: 'Pengajuan pencairan dana' };
     const titleEl = document.getElementById('header-page-title');
     if (titleEl) titleEl.textContent = pageNames[tab] || 'Workplace';
     const welcomeCard = document.querySelector ? document.querySelector('.welcome-card') : null;
@@ -700,7 +706,7 @@ function performSwitchTab(tabName) {
 
   state.activeTab = tabName;
   if (!activityHistoryReady || prevTab !== tabName) saveActivity();
-  const pageNames = { home: 'Beranda', orders: 'Pesanan', services: 'Layanan', payments: 'Pembayaran', reviews: 'Ulasan', performance: 'Performa tim', keuangan: 'Keuangan', operational: 'Keuangan', products: 'Produk & promo', integration: 'Integrasi', 'task-files': 'Folder lampiran', users: 'Daftar pengguna', invoice: 'Invoice', violations: 'Pelanggaran', withdrawals: 'Pengajuan pencairan dana' };
+  const pageNames = { home: 'Beranda', orders: 'Pesanan', services: 'Layanan', payments: 'Pembayaran', reviews: 'Ulasan', performance: 'Performa tim', keuangan: 'Keuangan', operational: 'Keuangan', products: 'Produk & promo', integration: 'Integrasi', 'bansos-claims': 'Verifikasi Bansos', 'task-files': 'Folder lampiran', users: 'Daftar pengguna', invoice: 'Invoice', violations: 'Pelanggaran', withdrawals: 'Pengajuan pencairan dana' };
   document.getElementById('header-page-title').textContent = pageNames[tabName] || 'Workplace';
   document.querySelector('.welcome-card').style.display = tabName === 'home' ? 'block' : 'none';
   state.searchQuery = '';
@@ -752,7 +758,7 @@ function performSwitchTab(tabName) {
 
   // Toggle Search Section visibility
   const searchSec = document.getElementById('search-section');
-  if (tabName === 'home' || tabName === 'performance' || tabName === 'keuangan' || tabName === 'operational' || tabName === 'products' || tabName === 'integration' || tabName === 'task-files' || tabName === 'invoice' || tabName === 'violations' || tabName === 'withdrawals') {
+  if (tabName === 'home' || tabName === 'performance' || tabName === 'keuangan' || tabName === 'operational' || tabName === 'products' || tabName === 'integration' || tabName === 'bansos-claims' || tabName === 'task-files' || tabName === 'invoice' || tabName === 'violations' || tabName === 'withdrawals') {
     searchSec.style.display = 'none';
   } else {
     searchSec.style.display = 'block';
@@ -763,6 +769,9 @@ function performSwitchTab(tabName) {
   window.scrollTo?.({ top: 0, behavior: 'auto' });
 
   renderActiveTab();
+  if (tabName === 'bansos-claims' && typeof window.loadBansosClaimsTab === 'function') {
+    window.loadBansosClaimsTab();
+  }
 }
 window.switchTab = switchTab;
 
@@ -3378,6 +3387,9 @@ function setupEventListeners() {
     state.searchQuery = e.target.value.trim();
     state.orderPage = 1;
     renderActiveTab();
+  if (tabName === 'bansos-claims' && typeof window.loadBansosClaimsTab === 'function') {
+    window.loadBansosClaimsTab();
+  }
   });
 
   // See All Orders on Home
