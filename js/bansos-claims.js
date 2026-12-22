@@ -1,11 +1,14 @@
-// JOKI.IN Workplace - Tab Verifikasi Bansos Turnitin (Production)
+// JOKI.IN Workplace - Tab Verifikasi Bansos Turnitin & Rilis Laporan (Production)
 (() => {
   const API_BASE = 'https://jokiin.my.id/api/bansos';
+  const ADMIN_REVIEW_BASE = 'https://jokiin.my.id/api/admin/origin-check';
   const state = {
     filter: 'all',
     query: '',
     stats: { pending: 0, approved: 0, rejected: 0, total: 0 },
     claims: [],
+    pendingJobs: [],
+    jobsError: '',
     loading: false,
     error: '',
     selected: null,
@@ -35,6 +38,15 @@
     return '<span style="background:rgba(245,158,11,.16);color:#f59e0b;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;">Menunggu</span>';
   }
 
+  function formatRemaining(sec) {
+    if (sec === null || sec === undefined || !Number.isFinite(Number(sec))) return 'Batas 30 menit';
+    const n = Number(sec);
+    if (n <= 0) return 'Lewat batas (auto-rilis segera)';
+    const m = Math.floor(n / 60);
+    const s = n % 60;
+    return `Sisa ${m}m ${s}d`;
+  }
+
   async function getAccessToken() {
     if (typeof getSupabase !== 'function') throw new Error('Klien Supabase belum siap.');
     const client = await getSupabase();
@@ -48,21 +60,41 @@
     if (!container) return;
     state.loading = true;
     state.error = '';
+    state.jobsError = '';
     renderTab(container);
     try {
       const token = await getAccessToken();
       const params = new URLSearchParams({ status: state.filter });
       if (state.query.trim()) params.set('q', state.query.trim());
-      const res = await fetch(`${API_BASE}/admin/claims?${params}`, {
-        headers: { Authorization: `Bearer ${token}` },
-        cache: 'no-store',
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data?.ok) {
-        throw new Error(data?.error || `Gagal memuat antrean klaim (HTTP ${res.status}).`);
+
+      const [claimsRes, jobsRes] = await Promise.all([
+        fetch(`${API_BASE}/admin/claims?${params}`, {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: 'no-store',
+        }),
+        fetch(`${ADMIN_REVIEW_BASE}/pending`, {
+          headers: { Authorization: `Bearer ${token}` },
+          cache: 'no-store',
+        }).catch(() => null),
+      ]);
+
+      const data = await claimsRes.json().catch(() => ({}));
+      if (!claimsRes.ok || !data?.ok) {
+        throw new Error(data?.error || `Gagal memuat antrean klaim (HTTP ${claimsRes.status}).`);
       }
       state.stats = data.stats || { pending: 0, approved: 0, rejected: 0, total: 0 };
       state.claims = Array.isArray(data.claims) ? data.claims : [];
+
+      if (jobsRes) {
+        const jData = await jobsRes.json().catch(() => ({}));
+        if (jobsRes.ok && jData?.ok) {
+          state.pendingJobs = Array.isArray(jData.jobs) ? jData.jobs : [];
+        } else {
+          state.jobsError = jData?.error || `Gagal memuat antrean laporan (HTTP ${jobsRes.status}).`;
+        }
+      } else {
+        state.jobsError = 'Koneksi ke antrean laporan terganggu.';
+      }
     } catch (err) {
       state.error = err?.message || 'Gagal memuat antrean klaim.';
     } finally {
@@ -117,6 +149,93 @@
     if (typeof showNotice === 'function') {
       showNotice(`Klaim ${data.claim?.claim_code || ''} berhasil ${decision === 'APPROVED' ? 'disetujui' : 'ditolak'}.`);
     }
+  }
+
+  async function submitJobReview(jobId, action, reason) {
+    const token = await getAccessToken();
+    const res = await fetch(`${ADMIN_REVIEW_BASE}/jobs/${encodeURIComponent(jobId)}/review`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ action, reason: String(reason || '').trim() }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data?.ok) {
+      alert(data?.error || `Gagal merilis laporan (HTTP ${res.status}).`);
+      return;
+    }
+    await fetchClaims();
+    if (typeof showNotice === 'function') {
+      const label = action === 'APPROVE' ? 'disetujui & dirilis ke pengguna' : action === 'HOLD' ? 'ditahan' : 'ditolak';
+      showNotice(`Laporan ${jobId} berhasil ${label}.`);
+    }
+  }
+
+  async function previewJobPdf(jobId) {
+    try {
+      const token = await getAccessToken();
+      const res = await fetch(`${ADMIN_REVIEW_BASE}/jobs/${encodeURIComponent(jobId)}/report`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
+      });
+      if (!res.ok) {
+        const d = await res.json().catch(() => ({}));
+        alert(d?.error || `PDF belum bisa dibuka (HTTP ${res.status}).`);
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      window.open(url, '_blank', 'noopener');
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (err) {
+      alert(err?.message || 'Gagal membuka PDF laporan.');
+    }
+  }
+
+  function renderPendingJobsSection() {
+    const items = state.pendingJobs.map((j) => {
+      const kindBadge = j.billing_kind === 'FREE_QUOTA'
+        ? '<span style="background:rgba(16,185,129,.16);color:#10b981;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;">GRATIS</span>'
+        : `<span style="background:rgba(59,130,246,.16);color:#3b82f6;padding:3px 8px;border-radius:999px;font-size:11px;font-weight:700;">BERBAYAR · ${esc(j.order_code || '')}</span>`;
+      const simLabel = j.overall_similarity_pct !== null && j.overall_similarity_pct !== undefined
+        ? `Similarity ${esc(j.overall_similarity_pct)}%`
+        : 'Skor siap';
+      return `
+        <div style="border:1px solid var(--border,#2d3748);border-radius:12px;padding:14px;background:var(--surface-2,rgba(255,255,255,.02));margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;">
+            <div style="min-width:0;flex:1;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong style="font-size:14px;word-break:break-word;">${esc(j.document_filename || j.job_id)}</strong>
+                ${kindBadge}
+              </div>
+              <div style="font-size:12px;color:var(--ink-secondary);margin-top:4px;">
+                ${esc(j.job_id)} · ${simLabel} · ${esc(formatRemaining(j.remaining_seconds))}
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button type="button" class="btn-outline" data-job-pdf="${esc(j.job_id)}">Lihat PDF</button>
+              <button type="button" class="btn-primary" data-job-approve="${esc(j.job_id)}">Setujui &amp; Rilis</button>
+              <button type="button" class="btn-outline" data-job-hold="${esc(j.job_id)}">Tahan</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    return `
+      <div class="entry-card" style="margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+          <div>
+            <h2 class="section-title" style="margin:0;">Rilis Laporan Cek Turnitin (${state.pendingJobs.length})</h2>
+            <p style="font-size:13px;color:var(--ink-secondary);margin:4px 0 0;">Laporan yang menunggu persetujuan admin sebelum tampil ke mahasiswa (batas 30 menit otomatis).</p>
+          </div>
+        </div>
+        ${state.jobsError ? `<div style="padding:12px;border-radius:10px;background:rgba(239,68,68,.12);color:#ef4444;font-size:13px;margin-bottom:10px;">${esc(state.jobsError)}</div>` : ''}
+        ${state.loading ? '<p style="font-size:13px;">Memuat antrean laporan...</p>' : (items || '<p style="font-size:13px;color:var(--ink-secondary);">Tidak ada laporan Turnitin yang sedang menunggu rilis admin.</p>')}
+      </div>
+    `;
   }
 
   function renderDetailHtml(c) {
@@ -184,6 +303,7 @@
           `).join('');
 
     container.innerHTML = `
+      ${renderPendingJobsSection()}
       <div class="entry-card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;">
           <div>
@@ -225,6 +345,22 @@
         state.query = e.target.value;
         fetchClaims();
       }
+    });
+    container.querySelectorAll('[data-job-pdf]').forEach((btn) => {
+      btn.addEventListener('click', () => void previewJobPdf(btn.dataset.jobPdf));
+    });
+    container.querySelectorAll('[data-job-approve]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        await submitJobReview(btn.dataset.jobApprove, 'APPROVE', 'Disetujui admin via JOKI.IN Workplace');
+      });
+    });
+    container.querySelectorAll('[data-job-hold]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const note = prompt('Alasan menahan laporan (opsional):') || 'Ditahan admin untuk peninjauan lanjutan';
+        btn.disabled = true;
+        await submitJobReview(btn.dataset.jobHold, 'HOLD', note);
+      });
     });
     container.querySelectorAll('[data-bansos-open]').forEach((btn) => {
       btn.addEventListener('click', () => {
