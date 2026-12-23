@@ -628,7 +628,7 @@ window.addEventListener('pageshow', (event) => {
   syncNavbarVisibility(tab);
 
   if (event.persisted) {
-    const pageNames = { home: 'Beranda', orders: 'Pesanan', services: 'Layanan', payments: 'Pembayaran', reviews: 'Ulasan', performance: 'Performa tim', keuangan: 'Keuangan', operational: 'Keuangan', products: 'Produk & promo', integration: 'Integrasi', 'bansos-claims': 'Verifikasi Bansos', 'task-files': 'Folder lampiran', users: 'Daftar pengguna', invoice: 'Invoice', violations: 'Pelanggaran', withdrawals: 'Pengajuan pencairan dana' };
+    const pageNames = { home: 'Beranda', orders: 'Pesanan', services: 'Layanan', payments: 'Pembayaran', reviews: 'Ulasan', performance: 'Performa tim', keuangan: 'Keuangan', operational: 'Keuangan', products: 'Produk & promo', integration: 'Integrasi', 'bansos-claims': 'Verifikasi Bansos', 'task-files': 'Berkas', users: 'Daftar pengguna', invoice: 'Invoice', violations: 'Pelanggaran', withdrawals: 'Pengajuan pencairan dana' };
     const titleEl = document.getElementById('header-page-title');
     if (titleEl) titleEl.textContent = pageNames[tab] || 'Workplace';
     const welcomeCard = document.querySelector ? document.querySelector('.welcome-card') : null;
@@ -706,7 +706,7 @@ function performSwitchTab(tabName) {
 
   state.activeTab = tabName;
   if (!activityHistoryReady || prevTab !== tabName) saveActivity();
-  const pageNames = { home: 'Beranda', orders: 'Pesanan', services: 'Layanan', payments: 'Pembayaran', reviews: 'Ulasan', performance: 'Performa tim', keuangan: 'Keuangan', operational: 'Keuangan', products: 'Produk & promo', integration: 'Integrasi', 'bansos-claims': 'Verifikasi Bansos', 'task-files': 'Folder lampiran', users: 'Daftar pengguna', invoice: 'Invoice', violations: 'Pelanggaran', withdrawals: 'Pengajuan pencairan dana' };
+  const pageNames = { home: 'Beranda', orders: 'Pesanan', services: 'Layanan', payments: 'Pembayaran', reviews: 'Ulasan', performance: 'Performa tim', keuangan: 'Keuangan', operational: 'Keuangan', products: 'Produk & promo', integration: 'Integrasi', 'bansos-claims': 'Verifikasi Bansos', 'task-files': 'Berkas', users: 'Daftar pengguna', invoice: 'Invoice', violations: 'Pelanggaran', withdrawals: 'Pengajuan pencairan dana' };
   document.getElementById('header-page-title').textContent = pageNames[tabName] || 'Workplace';
   document.querySelector('.welcome-card').style.display = tabName === 'home' ? 'block' : 'none';
   state.searchQuery = '';
@@ -2646,11 +2646,19 @@ function renderProductPricesList() {
 }
 
 // ========================================================
-// Tab: Folder Lampiran (Task Files)
+// Tab: Berkas (Drive Disabled + Folder Turnitin Client)
 // ========================================================
 function renderTaskFiles() {
   const input = document.getElementById('task-drive-input');
-  if (input) input.value = state.driveFolderUrl || '';
+  if (input) {
+    input.value = state.driveFolderUrl || '';
+    input.disabled = true;
+  }
+  const saveBtn = document.getElementById('btn-save-drive-folder');
+  if (saveBtn) saveBtn.disabled = true;
+  if (typeof window.loadTurnitinClientFolder === 'function') {
+    window.loadTurnitinClientFolder();
+  }
 }
 
 // ========================================================
@@ -3525,27 +3533,10 @@ function setupEventListeners() {
     document.getElementById('detail-estimate-editor').style.display = 'none';
   });
 
-  // Save Drive Folder
-  document.getElementById('btn-save-drive-folder').addEventListener('click', async () => {
-    const input = document.getElementById('task-drive-input').value.trim();
-    if (!input || !isSafeDriveLink(input)) {
-      alert('Masukkan link folder Google Drive yang valid.');
-      return;
-    }
-    try {
-      const match = input.match(/^https:\/\/drive\.google\.com\/drive\/folders\/([A-Za-z0-9_-]{10,120})/);
-      const folderId = match ? match[1] : '';
-      const supabase = await getSupabase();
-      const { error } = await supabase.from('site_settings').upsert({
-        key: 'task_upload_drive_folder',
-        value: { folder_url: input, folder_id: folderId }
-      });
-      if (error) throw error;
-      state.driveFolderUrl = input;
-      showNotice('Folder lampiran berhasil diperbarui');
-    } catch (err) {
-      alert('Gagal menyimpan folder: ' + err.message);
-    }
+  // Save Drive Folder (disabled on Berkas tab)
+  document.getElementById('btn-save-drive-folder')?.addEventListener('click', async (e) => {
+    if (e.currentTarget?.disabled) return;
+    showNotice('Fitur Folder lampiran pelanggan sedang dinonaktifkan.');
   });
 
   // Delegated dynamic events (Claim order, Status change, Detail modal, Promo actions)

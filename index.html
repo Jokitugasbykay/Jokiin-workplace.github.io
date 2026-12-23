@@ -1161,16 +1161,23 @@
         <!-- View: Verifikasi Bansos Turnitin -->
         <section id="view-bansos-claims" class="tab-view" style="display: none;"></section>
 
-        <!-- View: Folder Lampiran (Task Files) -->
+        <!-- View: Berkas (Folder Turnitin Client) -->
         <section id="view-task-files" class="tab-view" style="display: none;">
-          <div class="entry-card">
-            <span class="entry-title">Folder lampiran pelanggan</span>
-            <p style="font-size: 13px; color: var(--ink-secondary);">File yang dipilih pelanggan saat checkout disimpan di folder Google Drive ini. Ganti link saat folder harian berubah.</p>
-            <div class="form-group" style="margin-top: 8px;">
-              <label class="form-label" for="task-drive-input">Link Folder Google Drive</label>
-              <input type="url" id="task-drive-input" class="form-input" placeholder="https://drive.google.com/drive/folders/...">
+          <div class="berkas-layout">
+            <div class="berkas-card berkas-drive-disabled" aria-disabled="true">
+              <div class="berkas-drive-head">
+                <div>
+                  <h2 class="berkas-card-title">Folder lampiran pelanggan</h2>
+                  <p class="berkas-card-desc">Penyimpanan Google Drive checkout sedang dinonaktifkan sementara.</p>
+                </div>
+                <span class="berkas-disabled-badge">Dinonaktifkan</span>
+              </div>
+              <div class="berkas-drive-row">
+                <input type="url" id="task-drive-input" class="form-input berkas-drive-input" placeholder="https://drive.google.com/drive/folders/..." disabled aria-disabled="true">
+                <button id="btn-save-drive-folder" class="berkas-btn berkas-btn-disabled" type="button" disabled aria-disabled="true">Simpan Folder</button>
+              </div>
             </div>
-            <button id="btn-save-drive-folder" class="btn-primary" style="margin-top: 10px;">Simpan Folder</button>
+            <div id="turnitin-client-folder"></div>
           </div>
         </section>
 
@@ -1465,7 +1472,7 @@
             <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path>
           </svg>
         </span>
-        <span>Folder Lampiran</span>
+        <span>Berkas</span>
       </button>
       <button id="drawer-tab-performance" class="drawer-item" data-tab="performance" style="display: none;">
         <span class="drawer-item-icon">
@@ -2126,6 +2133,7 @@
   <script src="./js/operational-fund.js?v=17"></script>
   <script src="./js/contribution-skyline.js?v=5"></script>
   <script src="./js/bansos-claims.js?v=2"></script>
+  <script src="./js/turnitin-client-folder.js?v=1"></script>
 
   <!-- Failsafe Watchdog & Service Worker -->
   <script>
