@@ -1,0 +1,19 @@
+[package]
+name = "jokiin-watermark-wasm"
+version = "1.0.0"
+edition = "2021"
+description = "Thin WASM32 C-ABI adapter for JOKI.IN Rust Watermark Engine (client-side phone/browser fallback)"
+
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+jokiin-watermark-engine = { path = "..", default-features = false }
+serde_json = "1.0"
+
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = "symbols"

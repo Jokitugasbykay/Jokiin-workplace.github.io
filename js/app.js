@@ -299,7 +299,7 @@ function showAppShell(options = {}) {
 
   // Initialize active tab and bottom nav pill
   const urlTab = new URLSearchParams(window.location.search).get('tab');
-  const validTabs = ['home', 'orders', 'services', 'payments', 'reviews', 'products', 'integration', 'bansos-claims', 'task-files', 'performance', 'keuangan', 'operational', 'users', 'invoice', 'violations', 'withdrawals'];
+  const validTabs = ['home', 'orders', 'services', 'payments', 'reviews', 'products', 'integration', 'bansos-claims', 'task-files', 'watermark', 'performance', 'keuangan', 'operational', 'users', 'invoice', 'violations', 'withdrawals'];
   let initialTab = (urlTab && validTabs.includes(urlTab)) ? urlTab : (state.activeTab || 'home');
   if (initialTab === 'operational') initialTab = 'keuangan';
   if ((['withdrawals', 'performance', 'keuangan', 'users'].includes(initialTab) && !(isSupervisor || isFounderUser)) ||
@@ -514,7 +514,7 @@ function stopLiveUpdates() {
 // View Rendering & Tab Switching
 // ========================================================
 const BOTTOM_TABS = ['home', 'orders', 'services', 'payments'];
-const HIDE_NAVBAR_TABS = ['reviews', 'products', 'integration', 'bansos-claims', 'task-files', 'performance', 'keuangan', 'operational', 'users', 'invoice', 'violations', 'withdrawals'];
+const HIDE_NAVBAR_TABS = ['reviews', 'products', 'integration', 'bansos-claims', 'task-files', 'watermark', 'performance', 'keuangan', 'operational', 'users', 'invoice', 'violations', 'withdrawals'];
 
 function syncNavbarVisibility(tabName = state.activeTab) {
   const shouldHideNav = HIDE_NAVBAR_TABS.includes(tabName);
@@ -583,7 +583,7 @@ function restoreActivity(event) {
       targetTab = urlParams.get('tab') || 'home';
     }
     if (targetTab === 'operational') targetTab = 'keuangan';
-    const validTabs = ['home', 'orders', 'services', 'payments', 'reviews', 'products', 'integration', 'bansos-claims', 'task-files', 'performance', 'keuangan', 'operational', 'users', 'invoice', 'violations', 'withdrawals'];
+    const validTabs = ['home', 'orders', 'services', 'payments', 'reviews', 'products', 'integration', 'bansos-claims', 'task-files', 'watermark', 'performance', 'keuangan', 'operational', 'users', 'invoice', 'violations', 'withdrawals'];
     if (!validTabs.includes(targetTab)) targetTab = 'home';
     const isSupervisorOrFounder = isOrderSupervisor(state.admin) || isFounder(state.admin);
     const tab = ['performance', 'keuangan', 'users', 'withdrawals'].includes(targetTab) && !isSupervisorOrFounder
@@ -616,7 +616,7 @@ window.addEventListener('pageshow', (event) => {
   }
   if (targetTab === 'operational') targetTab = 'keuangan';
 
-  const validTabs = ['home', 'orders', 'services', 'payments', 'reviews', 'products', 'integration', 'bansos-claims', 'task-files', 'performance', 'keuangan', 'operational', 'users', 'invoice', 'violations', 'withdrawals'];
+  const validTabs = ['home', 'orders', 'services', 'payments', 'reviews', 'products', 'integration', 'bansos-claims', 'task-files', 'watermark', 'performance', 'keuangan', 'operational', 'users', 'invoice', 'violations', 'withdrawals'];
   if (!validTabs.includes(targetTab)) targetTab = 'home';
 
   const isSupervisorOrFounder = isOrderSupervisor(state.admin) || isFounder(state.admin);
@@ -628,7 +628,7 @@ window.addEventListener('pageshow', (event) => {
   syncNavbarVisibility(tab);
 
   if (event.persisted) {
-    const pageNames = { home: 'Beranda', orders: 'Pesanan', services: 'Layanan', payments: 'Pembayaran', reviews: 'Ulasan', performance: 'Performa tim', keuangan: 'Keuangan', operational: 'Keuangan', products: 'Produk & promo', integration: 'Integrasi', 'bansos-claims': 'Verifikasi Bansos', 'task-files': 'Berkas', users: 'Daftar pengguna', invoice: 'Invoice', violations: 'Pelanggaran', withdrawals: 'Pengajuan pencairan dana' };
+    const pageNames = { home: 'Beranda', orders: 'Pesanan', services: 'Layanan', payments: 'Pembayaran', reviews: 'Ulasan', performance: 'Performa tim', keuangan: 'Keuangan', operational: 'Keuangan', products: 'Produk & promo', integration: 'Integrasi', 'bansos-claims': 'Verifikasi Bansos', 'task-files': 'Berkas', watermark: 'Watermark PDF', users: 'Daftar pengguna', invoice: 'Invoice', violations: 'Pelanggaran', withdrawals: 'Pengajuan pencairan dana' };
     const titleEl = document.getElementById('header-page-title');
     if (titleEl) titleEl.textContent = pageNames[tab] || 'Workplace';
     const welcomeCard = document.querySelector ? document.querySelector('.welcome-card') : null;
@@ -706,7 +706,7 @@ function performSwitchTab(tabName) {
 
   state.activeTab = tabName;
   if (!activityHistoryReady || prevTab !== tabName) saveActivity();
-  const pageNames = { home: 'Beranda', orders: 'Pesanan', services: 'Layanan', payments: 'Pembayaran', reviews: 'Ulasan', performance: 'Performa tim', keuangan: 'Keuangan', operational: 'Keuangan', products: 'Produk & promo', integration: 'Integrasi', 'bansos-claims': 'Verifikasi Bansos', 'task-files': 'Berkas', users: 'Daftar pengguna', invoice: 'Invoice', violations: 'Pelanggaran', withdrawals: 'Pengajuan pencairan dana' };
+  const pageNames = { home: 'Beranda', orders: 'Pesanan', services: 'Layanan', payments: 'Pembayaran', reviews: 'Ulasan', performance: 'Performa tim', keuangan: 'Keuangan', operational: 'Keuangan', products: 'Produk & promo', integration: 'Integrasi', 'bansos-claims': 'Verifikasi Bansos', 'task-files': 'Berkas', watermark: 'Watermark PDF', users: 'Daftar pengguna', invoice: 'Invoice', violations: 'Pelanggaran', withdrawals: 'Pengajuan pencairan dana' };
   document.getElementById('header-page-title').textContent = pageNames[tabName] || 'Workplace';
   document.querySelector('.welcome-card').style.display = tabName === 'home' ? 'block' : 'none';
   state.searchQuery = '';
@@ -810,6 +810,11 @@ function renderActiveTab() {
       break;
     case 'task-files':
       renderTaskFiles();
+      break;
+    case 'watermark':
+      if (typeof window !== 'undefined' && window.WorkplaceWatermark && typeof window.WorkplaceWatermark.renderBerkasHub === 'function') {
+        void window.WorkplaceWatermark.renderBerkasHub();
+      }
       break;
     case 'users':
       renderUsers();
@@ -1748,7 +1753,7 @@ function openOrderDetail(orderId, checkout = null) {
   `;
 
   const paymentStatus = String(order.payment_status || '').toUpperCase();
-  const paymentLabel = { PAID: 'Sudah dibayar', PENDING: 'Menunggu pembayaran', CANCELED: 'Pembayaran dibatalkan', CANCELLED: 'Pembayaran dibatalkan' }[paymentStatus] || order.payment_status || 'Status pembayaran belum tersedia';
+  const paymentLabel = { PAID: 'Sudah dibayar', PENDING: 'Menunggu pembayaran', PARTIAL: 'DP / Sebagian', DP: 'DP / Sebagian', REFUNDED: 'Pembayaran direfund', CANCELED: 'Pembayaran dibatalkan', CANCELLED: 'Pembayaran dibatalkan' }[paymentStatus] || order.payment_status || 'Status pembayaran belum tersedia';
   const paymentElement = document.getElementById('detail-order-payment');
   paymentElement.textContent = paymentLabel + (order.payment_method ? ` · ${order.payment_method}` : '');
   paymentElement.className = paymentStatus === 'PENDING' ? 'payment-pending' : paymentStatus === 'PAID' ? 'payment-paid' : 'payment-other';
@@ -1859,6 +1864,10 @@ function openOrderDetail(orderId, checkout = null) {
 
   openModal('modal-order-detail');
   document.getElementById('modal-order-detail').querySelector?.('.modal-close-btn')?.focus();
+
+  if (typeof window !== 'undefined' && window.WorkplaceWatermark && typeof window.WorkplaceWatermark.mountOrderDetail === 'function') {
+    void window.WorkplaceWatermark.mountOrderDetail(order);
+  }
 }
 
 function setupEstimateButtons(order, maxHours) {
@@ -3574,6 +3583,9 @@ function setupEventListeners() {
             .eq('status', 'pending');
 
           if (error) throw error;
+          if (next === 'completed' && typeof window !== 'undefined' && window.WorkplaceWatermark?.purgeOrderFolderIfExists) {
+            void window.WorkplaceWatermark.purgeOrderFolderIfExists(targetOrder?.order_code || orderId);
+          }
           await loadData();
         } catch (err) {
           alert('Gagal mengambil pesanan: ' + err.message);
@@ -3674,6 +3686,9 @@ function setupEventListeners() {
             .eq('status', prev);
 
           if (error) throw error;
+          if (next === 'completed' && typeof window !== 'undefined' && window.WorkplaceWatermark?.purgeOrderFolderIfExists) {
+            void window.WorkplaceWatermark.purgeOrderFolderIfExists(targetOrder?.order_code || orderId);
+          }
           await loadData();
         } catch (err) {
           alert('Gagal mengubah status: ' + err.message);

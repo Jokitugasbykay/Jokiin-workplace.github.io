@@ -5,3 +5,7 @@ Thumbs.db
 .env
 .env.*
 *.log
+watermark-engine/target/
+watermark-engine/wasm-adapter/target/
+watermark-data/
+visual-samples/

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'jokiin-admin-v76';
+const CACHE_NAME = 'jokiin-admin-v82';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -8,6 +8,12 @@ const ASSETS_TO_CACHE = [
   './js/app.js',
   './js/bansos-claims.js',
   './js/turnitin-client-folder.js',
+  './js/watermark-preview.js',
+  './js/watermark-wasm-worker.js',
+  './assets/vendor/pdfjs/pdf.mjs',
+  './assets/vendor/pdfjs/pdf.worker.mjs',
+  './assets/vendor/watermark-wasm/jokiin_watermark_wasm.wasm',
+  './assets/logo-jokiin-watermark.png',
   './js/monthly-cashflow.js',
   './js/operational-fund.js',
   './js/produk-promo.js',
@@ -47,6 +53,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== new URL(self.registration.scope).origin) return;
+  if (url.pathname.startsWith('/api/')) return;
   event.respondWith(fetch(event.request, { cache: 'no-cache' }).then(response => {
     if (response.ok) {
       const copy = response.clone();

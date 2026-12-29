@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0",
+  "logoAssetPath": "assets/logo-jokiin-watermark.png",
+  "pattern": "repeating-tiled",
+  "distribution": "full-page",
+  "layout": "staggered",
+  "rotationDegrees": 35,
+  "opacity": 0.30,
+  "color": {
+    "mode": "light-gray-monochrome",
+    "targetHex": "#B4BAB7",
+    "contrastBoost": 1.12
+  },
+  "logoWidthPt": 90,
+  "horizontalSpacingPt": 145,
+  "verticalSpacingPt": 125,
+  "coverage": "full-page",
+  "maxPdfSizeBytes": 26214400,
+  "processingTimeoutMs": 30000
+}

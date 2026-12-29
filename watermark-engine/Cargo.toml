@@ -1,0 +1,41 @@
+[package]
+name = "jokiin-watermark-engine"
+version = "1.0.0"
+edition = "2021"
+description = "JOKI.IN Distributed Logo PDF Watermark Processing Engine in Rust (Native + WASM)"
+license = "MIT"
+
+[lib]
+name = "jokiin_watermark_engine"
+path = "src/lib.rs"
+
+[[bin]]
+name = "jokiin-watermark-engine"
+path = "src/main.rs"
+required-features = ["cli"]
+
+[features]
+default = ["cli"]
+cli = ["dep:clap", "dep:uuid"]
+
+[dependencies]
+flate2 = "1.0"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp"] }
+lopdf = { version = "0.48", default-features = false }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"
+thiserror = "2.0"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+lopdf = { version = "0.48", default-features = false, features = ["wasm_js"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+clap = { version = "4.5", features = ["derive"], optional = true }
+uuid = { version = "1.11", features = ["v4"], optional = true }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
